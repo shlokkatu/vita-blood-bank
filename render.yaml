@@ -1,0 +1,28 @@
+services:
+  - type: web
+    name: vita-blood-bank
+    runtime: python
+    buildCommand: "./build.sh"
+    startCommand: "gunicorn vitabank.wsgi:application --bind 0.0.0.0:$PORT"
+    plan: free
+    healthCheckPath: /health/
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.8
+      - key: DJANGO_DEBUG
+        value: "False"
+      - key: DJANGO_SECRET_KEY
+        generateValue: true
+      - key: ALLOWED_HOSTS
+        value: ".onrender.com"
+      - key: SMS_GATEWAY_ENABLED
+        value: "False"
+      - key: DATABASE_URL
+        fromDatabase:
+          name: vitabank-db
+          property: connectionString
+
+databases:
+  - name: vitabank-db
+    plan: free
+    ipAllowList: []
