@@ -1,0 +1,135 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero-section">
+  <div class="container hero-grid">
+    <div>
+      <div class="hero-tag">
+        <span style="font-size: 1rem;">&#129656;</span> Digital Blood Availability & Reservation Platform
+      </div>
+      <h1 class="hero-title">
+        Every Drop Counts,<br>
+        <span>Every Life Matters.</span>
+      </h1>
+      <p class="hero-desc">
+        Vita Blood Bank provides transparent, recorded blood stock tracking, immediate online reservation references, and cryptographic collection tokens for emergency medical care.
+      </p>
+
+      <div class="hero-actions">
+        {% if user.is_authenticated %}
+          {% if user.is_blood_admin %}
+            <a href="{% url 'blood_bank:admin_dashboard' %}" class="btn btn-primary btn-lg">Open Administrator Portal &rarr;</a>
+          {% else %}
+            <a href="{% url 'blood_bank:request_blood' %}" class="btn btn-primary btn-lg">Request Blood Unit Now &rarr;</a>
+            <a href="{% url 'accounts:dashboard' %}" class="btn btn-secondary btn-lg">My Dashboard</a>
+          {% endif %}
+        {% else %}
+          <a href="{% url 'blood_bank:availability' %}" class="btn btn-primary btn-lg">Check Live Stock &rarr;</a>
+          <a href="{% url 'accounts:register' %}" class="btn btn-secondary btn-lg">Create Free Account</a>
+        {% endif %}
+      </div>
+    </div>
+
+    <div>
+      <div class="hero-card">
+        <h3 style="font-size: 1.25rem; font-weight: 800; color: var(--text-dark); margin-bottom: 0.5rem;">
+          Recorded Blood Availability
+        </h3>
+        <p style="font-size: 0.82rem; color: var(--text-muted); margin-bottom: 1.25rem;">
+          Live status recorded from cold-storage inventory.
+        </p>
+
+        <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.75rem; margin-bottom: 1.5rem;">
+          {% for inv in inventories %}
+            <div style="background-color: var(--bg-subtle); padding: 0.65rem 0.4rem; border-radius: var(--radius-sm); text-align: center; border: 1px solid var(--border-color);">
+              <div style="font-weight: 900; color: var(--primary-red); font-size: 1.15rem;">{{ inv.blood_group }}</div>
+              <div style="font-size: 0.75rem; font-weight: 700; color: var(--text-dark); margin-top: 2px;">
+                {% if inv.is_configured %}
+                  {{ inv.available_units }} <span style="font-size: 0.65rem; color: var(--text-muted);">avail</span>
+                {% else %}
+                  <span style="font-size: 0.65rem; color: var(--text-light);">N/U</span>
+                {% endif %}
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+
+        <a href="{% url 'blood_bank:availability' %}" class="btn btn-outline-primary btn-block">
+          View Complete Inventory Dashboard &rarr;
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- How It Works Section -->
+<section style="padding: 4.5rem 0; background-color: #FFFFFF; border-bottom: 1px solid var(--border-color);">
+  <div class="container">
+    <div style="text-align: center; max-width: 650px; margin: 0 auto 3rem;">
+      <span class="badge badge-primary" style="margin-bottom: 0.5rem;">Simple 4-Step Process</span>
+      <h2 style="font-size: 2.2rem; font-weight: 800; color: var(--text-dark); letter-spacing: -0.5px;">
+        How Vita Blood Bank Works
+      </h2>
+      <p style="color: var(--text-muted); font-size: 0.95rem; margin-top: 0.5rem;">
+        Transparent, auditable, and secure blood reservation for patients and attendants.
+      </p>
+    </div>
+
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1.75rem;">
+      <div style="background-color: var(--bg-page); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 1.75rem; position: relative;">
+        <div style="width: 44px; height: 44px; border-radius: 50%; background-color: var(--light-red); color: var(--primary-red); font-weight: 800; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; margin-bottom: 1rem;">1</div>
+        <h4 style="font-size: 1.1rem; font-weight: 700; margin-bottom: 0.5rem; color: var(--text-dark);">Check Availability</h4>
+        <p style="font-size: 0.88rem; color: var(--text-muted);">
+          Inspect real-time recorded stock percentages across all eight blood groups (A+, B+, O+, AB+, etc.).
+        </p>
+      </div>
+
+      <div style="background-color: var(--bg-page); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 1.75rem; position: relative;">
+        <div style="width: 44px; height: 44px; border-radius: 50%; background-color: var(--light-red); color: var(--primary-red); font-weight: 800; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; margin-bottom: 1rem;">2</div>
+        <h4 style="font-size: 1.1rem; font-weight: 700; margin-bottom: 0.5rem; color: var(--text-dark);">Submit Request</h4>
+        <p style="font-size: 0.88rem; color: var(--text-muted);">
+          Log in and submit patient, hospital, and required unit details. Original doctor prescription acknowledgment required.
+        </p>
+      </div>
+
+      <div style="background-color: var(--bg-page); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 1.75rem; position: relative;">
+        <div style="width: 44px; height: 44px; border-radius: 50%; background-color: var(--light-red); color: var(--primary-red); font-weight: 800; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; margin-bottom: 1rem;">3</div>
+        <h4 style="font-size: 1.1rem; font-weight: 700; margin-bottom: 0.5rem; color: var(--text-dark);">Receive Token</h4>
+        <p style="font-size: 0.88rem; color: var(--text-muted);">
+          When admin approves, stock is safely reserved and a secure random token (e.g. <code>VB-8K92-741X</code>) is issued.
+        </p>
+      </div>
+
+      <div style="background-color: var(--bg-page); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 1.75rem; position: relative;">
+        <div style="width: 44px; height: 44px; border-radius: 50%; background-color: var(--light-red); color: var(--primary-red); font-weight: 800; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; margin-bottom: 1rem;">4</div>
+        <h4 style="font-size: 1.1rem; font-weight: 700; margin-bottom: 0.5rem; color: var(--text-dark);">Verify & Issue</h4>
+        <p style="font-size: 0.88rem; color: var(--text-muted);">
+          Visit blood bank with doctor's prescription. Staff checks token, performs cross-match, and safely issues units.
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Prototype Limitation & Safety Notice -->
+<section style="padding: 3.5rem 0; background-color: var(--bg-page);">
+  <div class="container">
+    <div style="background-color: #FFFFFF; border: 1px solid var(--border-color); border-left: 6px solid var(--primary-red); border-radius: var(--radius-md); padding: 2rem; box-shadow: var(--shadow-sm);">
+      <h3 style="color: var(--primary-red); font-size: 1.25rem; font-weight: 800; margin-bottom: 0.75rem;">
+        Important Real-World Limitation & Regulatory Statement
+      </h3>
+      <p style="font-size: 0.92rem; color: var(--text-dark); line-height: 1.6; margin-bottom: 1rem;">
+        Vita Blood Bank is designed as a college software prototype and academic demonstration platform. 
+        It represents the digital coordination and inventory tracking software layer of a blood transfusion center.
+      </p>
+      <ul style="font-size: 0.88rem; color: var(--text-muted); margin-left: 1.5rem; line-height: 1.6;">
+        <li>A reservation token represents a temporary inventory allocation reference, not clinical clearance or a supply guarantee.</li>
+        <li>Actual blood collection, compatibility cross-matching, component separation, and transfusion clearance must follow statutory medical guidelines and be performed by authorized licensed clinical personnel.</li>
+        <li>No ordinary software administrator can independently authorize blood transfusion without clinical verification.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+{% endblock %}

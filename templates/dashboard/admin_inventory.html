@@ -1,0 +1,180 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="container-fluid" style="padding: 2rem 1.5rem;">
+  <div style="max-width: 1200px; margin: 0 auto;">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; flex-wrap: wrap; gap: 1rem;">
+      <div>
+        <a href="{% url 'blood_bank:admin_dashboard' %}" style="font-size: 0.88rem; font-weight: 600;">&larr; Back to Admin Overview</a>
+        <h1 style="font-size: 2.2rem; font-weight: 800; color: var(--text-dark); margin-top: 0.25rem;">
+          Manage Blood Inventory & Cold Storage
+        </h1>
+        <p style="color: var(--text-muted); font-size: 0.95rem;">
+          Adjust physical stock held, storage capacities, and audit manual changes.
+        </p>
+      </div>
+      <div>
+        <a href="{% url 'blood_bank:admin_audit_log' %}" class="btn btn-secondary">
+          &#128220; View Full Audit Log
+        </a>
+      </div>
+    </div>
+
+    <div style="display: grid; grid-template-columns: 1.4fr 1fr; gap: 2rem; margin-bottom: 2.5rem;">
+      <!-- Stock Adjustment Form -->
+      <div style="background-color: #FFFFFF; border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 1.75rem; box-shadow: var(--shadow-sm);">
+        <h3 style="font-size: 1.25rem; font-weight: 800; color: var(--text-dark); margin-bottom: 0.5rem;">
+          Record Stock Update
+        </h3>
+        <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 1.5rem;">
+          Update physical units verified during cold-storage audit or received from a blood donation camp.
+        </p>
+
+        <form method="post" novalidate>
+          {% csrf_token %}
+
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+            <div class="form-group">
+              <label class="form-label" for="{{ form.blood_group.id_for_label }}">Blood Group *</label>
+              {{ form.blood_group }}
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="{{ form.physical_units.id_for_label }}">Physical Units on Hand *</label>
+              {{ form.physical_units }}
+              <div class="form-text">Must be &ge; currently active reserved units</div>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="{{ form.configured_capacity.id_for_label }}">Configured Storage Capacity (Units) *</label>
+            {{ form.configured_capacity }}
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="{{ form.reason.id_for_label }}">Reason for Adjustment</label>
+            {{ form.reason }}
+            <div class="form-text">e.g. Blood donation drive at City Hall, routine physical inventory recount</div>
+          </div>
+
+          <div style="margin-top: 1.5rem;">
+            <button type="submit" class="btn btn-primary btn-block">
+              Save Inventory Adjustment &rarr;
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Critical Inventory Logic Notice -->
+      <div style="display: flex; flex-direction: column; gap: 1rem;">
+        <div style="background-color: #FFFFFF; border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 1.5rem; box-shadow: var(--shadow-sm);">
+          <h4 style="font-size: 1rem; font-weight: 800; color: var(--primary-red); margin-bottom: 0.5rem;">
+            Inventory Integrity Safeguards
+          </h4>
+          <ul style="font-size: 0.85rem; color: var(--text-muted); margin-left: 1.25rem; line-height: 1.6;">
+            <li><strong>Atomic Locking:</strong> PostgreSQL row-level locks prevent race conditions during concurrent user reservations.</li>
+            <li><strong>Reservation vs. Issue:</strong> Approving a request reserves units without decrementing physical cold-storage. Physical stock decrements strictly on physical issue.</li>
+            <li><strong>Non-Negative Safeguard:</strong> The system prevents physical units from being set lower than active unexpired reservations.</li>
+          </ul>
+        </div>
+
+        <div style="background-color: var(--color-info-bg); border-radius: var(--radius-md); padding: 1.25rem; border: 1px solid #BAE6FD;">
+          <h4 style="font-size: 0.95rem; font-weight: 700; color: #075985; margin-bottom: 0.25rem;">Live Math Formula</h4>
+          <div style="font-size: 0.85rem; color: #0C4A6E;">
+            <strong>Available Units = Physical Stock &minus; Active Reserved</strong><br>
+            <strong>Stock Level = (Available &divide; Capacity) &times; 100</strong>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Live Stock Grid Table -->
+    <div class="table-card">
+      <div class="table-header">
+        <h3 class="table-title">Cold Storage Status Across All 8 Groups</h3>
+      </div>
+      <div class="table-responsive">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Blood Group</th>
+              <th>Physical On Hand</th>
+              <th>Active Reserved</th>
+              <th>Available to Reserve</th>
+              <th>Capacity</th>
+              <th>Level %</th>
+              <th>Status</th>
+              <th>Last Updated</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for inv in inventories %}
+              <tr>
+                <td>
+                  <span style="font-size: 1.2rem; font-weight: 900; color: var(--primary-red);">{{ inv.blood_group }}</span>
+                </td>
+                <td style="font-weight: 700;">{{ inv.physical_units }} Units</td>
+                <td style="color: var(--color-warning); font-weight: 700;">{{ inv.active_reserved_units }} Units</td>
+                <td style="color: var(--color-success); font-weight: 900; font-size: 1.1rem;">{{ inv.available_units }} Units</td>
+                <td>{{ inv.configured_capacity }} Units</td>
+                <td style="width: 150px;">
+                  <div style="font-size: 0.8rem; font-weight: 700;">{{ inv.stock_percentage }}%</div>
+                  <div class="progress-bar-bg" style="height: 6px; margin-top: 3px;">
+                    <div class="progress-bar-fill {% if inv.stock_percentage >= 50 %}progress-green{% elif inv.stock_percentage >= 25 %}progress-yellow{% else %}progress-red{% endif %}" 
+                         style="width: {{ inv.stock_percentage }}%;"></div>
+                  </div>
+                </td>
+                <td><span class="badge {{ inv.status_badge_class }}">{{ inv.status_label }}</span></td>
+                <td style="font-size: 0.8rem; color: var(--text-muted);">{{ inv.last_updated_at|date:"M d, H:i" }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Recent Stock Audit Logs -->
+    <div class="table-card">
+      <div class="table-header">
+        <h3 class="table-title">Recent Stock Adjustments & Changes</h3>
+        <a href="{% url 'blood_bank:admin_audit_log' %}" style="font-size: 0.85rem; font-weight: 600;">View All &rarr;</a>
+      </div>
+      <div class="table-responsive">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Timestamp</th>
+              <th>Group</th>
+              <th>Previous</th>
+              <th>New</th>
+              <th>Change Type</th>
+              <th>Reason</th>
+              <th>Staff User</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for audit in recent_audits %}
+              <tr>
+                <td style="font-size: 0.82rem; color: var(--text-muted);">{{ audit.timestamp|date:"M d, H:i:s" }}</td>
+                <td><strong style="color: var(--primary-red);">{{ audit.blood_group }}</strong></td>
+                <td>{{ audit.previous_physical_units }} U</td>
+                <td style="font-weight: 700;">{{ audit.new_physical_units }} U</td>
+                <td><span class="badge badge-secondary">{{ audit.get_change_type_display }}</span></td>
+                <td>{{ audit.change_reason|truncatechars:45 }}</td>
+                <td>{{ audit.changed_by.username|default:"System" }}</td>
+              </tr>
+            {% empty %}
+              <tr>
+                <td colspan="7" style="text-align: center; color: var(--text-muted); padding: 1.5rem;">
+                  No stock change audit entries recorded.
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

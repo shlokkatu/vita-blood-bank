@@ -1,0 +1,130 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="container" style="padding-top: 2.5rem; padding-bottom: 3.5rem;">
+  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; flex-wrap: wrap; gap: 1rem;">
+    <div>
+      <span class="badge badge-primary">Requester History</span>
+      <h1 style="font-size: 2.2rem; font-weight: 800; color: var(--text-dark); margin-top: 0.35rem;">
+        My Blood Requests
+      </h1>
+      <p style="color: var(--text-muted); font-size: 0.95rem;">
+        View and track all blood reservations submitted under your account.
+      </p>
+    </div>
+    <div>
+      <a href="{% url 'blood_bank:request_blood' %}" class="btn btn-primary">
+        &#10010; Submit New Request
+      </a>
+    </div>
+  </div>
+
+  <!-- Filter Bar -->
+  <div style="background-color: #FFFFFF; border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 1rem 1.25rem; margin-bottom: 1.5rem; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem;">
+    <form method="get" style="display: flex; gap: 0.75rem; align-items: center; flex-wrap: wrap;">
+      <label style="font-size: 0.85rem; font-weight: 700; color: var(--text-muted);">Filter Status:</label>
+      <select name="status" class="form-select" style="width: auto; padding: 0.4rem 0.85rem; font-size: 0.88rem;" onchange="this.form.submit()">
+        <option value="">All Statuses</option>
+        {% for st_code, st_label in statuses %}
+          <option value="{{ st_code }}" {% if status_filter == st_code %}selected{% endif %}>{{ st_label }}</option>
+        {% endfor %}
+      </select>
+      {% if status_filter %}
+        <a href="{% url 'blood_bank:my_requests' %}" class="btn btn-secondary btn-sm">Clear Filter</a>
+      {% endif %}
+    </form>
+
+    <div style="font-size: 0.85rem; color: var(--text-muted);">
+      Showing page {{ requests_page.number }} of {{ requests_page.paginator.num_pages }}
+    </div>
+  </div>
+
+  <!-- Requests Table -->
+  <div class="table-card">
+    <div class="table-responsive">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Reference</th>
+            <th>Patient Name</th>
+            <th>Group</th>
+            <th>Units</th>
+            <th>Hospital</th>
+            <th>Urgency</th>
+            <th>Status</th>
+            <th>Submitted</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for req in requests_page %}
+            <tr>
+              <td>
+                <a href="{% url 'blood_bank:track_request' reference=req.reference %}" style="font-family: var(--font-mono); font-weight: 700;">
+                  {{ req.reference }}
+                </a>
+              </td>
+              <td style="font-weight: 600;">{{ req.patient_name }}</td>
+              <td><span style="font-weight: 900; color: var(--primary-red);">{{ req.blood_group }}</span></td>
+              <td>{{ req.units_requested }} U</td>
+              <td>{{ req.hospital_name|truncatechars:24 }}</td>
+              <td>
+                {% if req.urgency == 'CRITICAL' %}
+                  <span class="badge badge-danger">Emergency</span>
+                {% elif req.urgency == 'URGENT' %}
+                  <span class="badge badge-warning">Urgent</span>
+                {% else %}
+                  <span class="badge badge-secondary">Routine</span>
+                {% endif %}
+              </td>
+              <td>
+                <span class="badge {{ req.status_badge_class }}">{{ req.get_status_display }}</span>
+              </td>
+              <td style="font-size: 0.82rem; color: var(--text-muted);">
+                {{ req.created_at|date:"M d, Y" }}
+              </td>
+              <td>
+                <div style="display: flex; gap: 6px;">
+                  <a href="{% url 'blood_bank:track_request' reference=req.reference %}" class="btn btn-outline-primary btn-sm">
+                    Track
+                  </a>
+                  {% if req.status in 'PENDING,UNDER_REVIEW,ACCEPTED_RESERVED' %}
+                    <a href="{% url 'blood_bank:cancel_request' reference=req.reference %}" class="btn btn-secondary btn-sm" style="color: var(--color-danger);">
+                      Cancel
+                    </a>
+                  {% endif %}
+                </div>
+              </td>
+            </tr>
+          {% empty %}
+            <tr>
+              <td colspan="9" style="text-align: center; color: var(--text-muted); padding: 3rem;">
+                No blood requests found.
+                <div style="margin-top: 1rem;">
+                  <a href="{% url 'blood_bank:request_blood' %}" class="btn btn-primary btn-sm">&#10010; Submit Blood Request</a>
+                </div>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Pagination Controls -->
+    {% if requests_page.has_other_pages %}
+      <div style="padding: 1.25rem; display: flex; justify-content: center; gap: 8px; border-top: 1px solid var(--border-color);">
+        {% if requests_page.has_previous %}
+          <a href="?page={{ requests_page.previous_page_number }}{% if status_filter %}&status={{ status_filter }}{% endif %}" class="btn btn-secondary btn-sm">&laquo; Previous</a>
+        {% endif %}
+        <span style="font-size: 0.88rem; display: flex; align-items: center; padding: 0 10px; color: var(--text-muted);">
+          Page {{ requests_page.number }} of {{ requests_page.paginator.num_pages }}
+        </span>
+        {% if requests_page.has_next %}
+          <a href="?page={{ requests_page.next_page_number }}{% if status_filter %}&status={{ status_filter }}{% endif %}" class="btn btn-secondary btn-sm">Next &raquo;</a>
+        {% endif %}
+      </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

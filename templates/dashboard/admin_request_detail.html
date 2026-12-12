@@ -1,0 +1,215 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="container-fluid" style="padding: 2rem 1.5rem;">
+  <div style="max-width: 1050px; margin: 0 auto;">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; flex-wrap: wrap; gap: 1rem;">
+      <div>
+        <a href="{% url 'blood_bank:admin_requests' %}" style="font-size: 0.88rem; font-weight: 600;">&larr; Back to Requests List</a>
+        <h1 style="font-size: 2.2rem; font-weight: 900; color: var(--text-dark); margin-top: 0.25rem;">
+          Request Review: <span style="font-family: var(--font-mono); color: var(--primary-red);">#{{ request_obj.reference }}</span>
+        </h1>
+      </div>
+      <div>
+        <span class="badge {{ request_obj.status_badge_class }}" style="font-size: 1rem; padding: 0.5rem 1rem;">
+          {{ request_obj.get_status_display }}
+        </span>
+      </div>
+    </div>
+
+    <!-- Live Stock Compatibility & Availability Bar -->
+    <div style="background-color: #FFFFFF; border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 1.5rem; margin-bottom: 2rem; box-shadow: var(--shadow-sm);">
+      <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+        <div>
+          <span class="badge badge-primary">Cold Storage Real-Time Stock Check</span>
+          <h3 style="font-size: 1.3rem; font-weight: 800; color: var(--text-dark); margin-top: 0.25rem;">
+            Stock for Group <span style="color: var(--primary-red);">{{ request_obj.blood_group }}</span>
+          </h3>
+          <p style="font-size: 0.85rem; color: var(--text-muted); margin-top: 2px;">
+            Patient requires: <strong>{{ request_obj.units_requested }} Unit(s)</strong>
+          </p>
+        </div>
+
+        <div style="display: flex; gap: 1.75rem; align-items: center; flex-wrap: wrap;">
+          <div>
+            <div style="font-size: 0.72rem; text-transform: uppercase; font-weight: 700; color: var(--text-muted);">Physical Stock</div>
+            <div style="font-size: 1.25rem; font-weight: 800; color: var(--text-dark);">{{ inventory.physical_units|default:0 }} U</div>
+          </div>
+          <div>
+            <div style="font-size: 0.72rem; text-transform: uppercase; font-weight: 700; color: var(--text-muted);">Active Reserved</div>
+            <div style="font-size: 1.25rem; font-weight: 800; color: var(--color-warning);">{{ inventory.active_reserved_units|default:0 }} U</div>
+          </div>
+          <div>
+            <div style="font-size: 0.72rem; text-transform: uppercase; font-weight: 700; color: var(--text-muted);">Available to Reserve</div>
+            <div style="font-size: 1.4rem; font-weight: 900; color: var(--color-success);">{{ inventory.available_units|default:0 }} U</div>
+          </div>
+        </div>
+      </div>
+
+      {% if inventory and inventory.available_units < request_obj.units_requested %}
+        <div style="margin-top: 1rem; background-color: var(--color-danger-bg); border-left: 4px solid var(--color-danger); padding: 0.75rem 1rem; border-radius: var(--radius-sm); font-size: 0.88rem; color: #991B1B;">
+          <strong>Insufficient Available Stock:</strong> There are only {{ inventory.available_units }} available units for {{ request_obj.blood_group }}, but {{ request_obj.units_requested }} units are requested. Approval is blocked until stock is replenished.
+        </div>
+      {% endif %}
+    </div>
+
+    <!-- Active Reservation Card (If accepted) -->
+    {% if reservation %}
+      <div class="token-card" style="text-align: left; margin-bottom: 2rem;">
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; border-bottom: 1px solid var(--border-color); padding-bottom: 0.75rem;">
+          <div>
+            <span class="badge badge-success">{{ reservation.get_status_display }}</span>
+            <span style="font-size: 0.85rem; color: var(--text-muted); margin-left: 8px;">
+              Created: {{ reservation.created_at|date:"M d, Y - H:i" }}
+            </span>
+          </div>
+          <div style="font-size: 0.82rem; color: var(--color-danger); font-weight: 700;">
+            Collection Deadline: {{ reservation.expires_at|date:"M d, Y - h:i A" }}
+          </div>
+        </div>
+
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; margin: 1.25rem 0;">
+          <div>
+            <div style="font-size: 0.75rem; text-transform: uppercase; font-weight: 700; color: var(--text-muted);">Active Collection Token</div>
+            <div class="token-value" style="margin: 0.25rem 0; text-align: left;">{{ reservation.token }}</div>
+            <div style="font-size: 0.82rem; color: var(--text-muted);">Reserved: {{ reservation.units_reserved }} Unit(s) of {{ request_obj.blood_group }}</div>
+          </div>
+          <div style="display: flex; gap: 10px; align-items: center;">
+            <a href="{% url 'blood_bank:admin_verify_token' %}?token={{ reservation.token }}" class="btn btn-primary">
+              &#9989; Check-In / Issue Blood &rarr;
+            </a>
+          </div>
+        </div>
+      </div>
+    {% endif %}
+
+    <!-- Request Details Grid -->
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-bottom: 2rem;">
+      <!-- Requester Card -->
+      <div style="background-color: #FFFFFF; border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 1.5rem; box-shadow: var(--shadow-sm);">
+        <h4 style="font-size: 1.1rem; font-weight: 800; color: var(--text-dark); margin-bottom: 1rem; border-bottom: 1px solid var(--border-color); padding-bottom: 0.5rem;">
+          Requester Contact Information
+        </h4>
+        <div style="display: flex; flex-direction: column; gap: 0.75rem; font-size: 0.92rem;">
+          <div>
+            <span style="font-size: 0.78rem; text-transform: uppercase; font-weight: 700; color: var(--text-muted); display: block;">Full Name</span>
+            <strong style="color: var(--text-dark);">{{ request_obj.requester_name }}</strong>
+          </div>
+          <div>
+            <span style="font-size: 0.78rem; text-transform: uppercase; font-weight: 700; color: var(--text-muted); display: block;">Mobile Number</span>
+            <strong style="color: var(--primary-red); font-size: 1.05rem;">{{ request_obj.contact_number }}</strong>
+          </div>
+          <div>
+            <span style="font-size: 0.78rem; text-transform: uppercase; font-weight: 700; color: var(--text-muted); display: block;">Registered Account Email</span>
+            <span>{{ request_obj.user.email }}</span>
+          </div>
+          <div>
+            <span style="font-size: 0.78rem; text-transform: uppercase; font-weight: 700; color: var(--text-muted); display: block;">City / District</span>
+            <span>{{ request_obj.city_location }}</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Patient & Transfusion Card -->
+      <div style="background-color: #FFFFFF; border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 1.5rem; box-shadow: var(--shadow-sm);">
+        <h4 style="font-size: 1.1rem; font-weight: 800; color: var(--text-dark); margin-bottom: 1rem; border-bottom: 1px solid var(--border-color); padding-bottom: 0.5rem;">
+          Patient & Transfusion Details
+        </h4>
+        <div style="display: flex; flex-direction: column; gap: 0.75rem; font-size: 0.92rem;">
+          <div>
+            <span style="font-size: 0.78rem; text-transform: uppercase; font-weight: 700; color: var(--text-muted); display: block;">Admitted Patient</span>
+            <strong style="color: var(--text-dark);">{{ request_obj.patient_name }}</strong> ({{ request_obj.get_relationship_to_patient_display }})
+          </div>
+          <div>
+            <span style="font-size: 0.78rem; text-transform: uppercase; font-weight: 700; color: var(--text-muted); display: block;">Admitting Hospital</span>
+            <strong style="color: var(--text-dark);">{{ request_obj.hospital_name }}</strong>
+          </div>
+          <div>
+            <span style="font-size: 0.78rem; text-transform: uppercase; font-weight: 700; color: var(--text-muted); display: block;">Urgency Priority</span>
+            {% if request_obj.urgency == 'CRITICAL' %}
+              <span class="badge badge-danger">Emergency (Critical)</span>
+            {% elif request_obj.urgency == 'URGENT' %}
+              <span class="badge badge-warning">Urgent (12 Hours)</span>
+            {% else %}
+              <span class="badge badge-secondary">Routine</span>
+            {% endif %}
+          </div>
+          <div>
+            <span style="font-size: 0.78rem; text-transform: uppercase; font-weight: 700; color: var(--text-muted); display: block;">Prescription Acknowledgment</span>
+            <span style="color: var(--color-success); font-weight: 700;">&#10003; Confirmed (Doctor's prescription will be presented at counter)</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Administrative Action Bar -->
+    <div style="background-color: #FFFFFF; border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 1.75rem; box-shadow: var(--shadow-sm); margin-bottom: 2rem;">
+      <h3 style="font-size: 1.25rem; font-weight: 800; color: var(--text-dark); margin-bottom: 1rem;">
+        Staff Administrative Decisions
+      </h3>
+
+      {% if request_obj.status in 'PENDING,UNDER_REVIEW' %}
+        <div style="display: flex; gap: 1rem; flex-wrap: wrap; align-items: center; margin-bottom: 1.5rem;">
+          <!-- Approve Button Form -->
+          <form method="post" action="{% url 'blood_bank:admin_approve_request' reference=request_obj.reference %}">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-success btn-lg" 
+                    {% if inventory and inventory.available_units < request_obj.units_requested %}disabled title="Insufficient stock available"{% endif %}>
+              &#10003; Accept Request & Mint Token
+            </button>
+          </form>
+
+          <!-- Status Update Forms -->
+          <form method="post" action="{% url 'blood_bank:admin_update_status' reference=request_obj.reference %}" style="display: flex; gap: 8px;">
+            {% csrf_token %}
+            <input type="hidden" name="status" value="UNDER_REVIEW">
+            <button type="submit" class="btn btn-secondary">Mark Under Review</button>
+          </form>
+
+          <form method="post" action="{% url 'blood_bank:admin_update_status' reference=request_obj.reference %}" style="display: flex; gap: 8px;">
+            {% csrf_token %}
+            <input type="hidden" name="status" value="CONTACTED">
+            <button type="submit" class="btn btn-secondary">Mark Contacted</button>
+          </form>
+        </div>
+
+        <!-- Reject Form -->
+        <div style="border-top: 1px solid var(--border-color); padding-top: 1.25rem; margin-top: 1rem;">
+          <h4 style="font-size: 0.95rem; font-weight: 700; color: var(--color-danger); margin-bottom: 0.5rem;">Reject Blood Request</h4>
+          <form method="post" action="{% url 'blood_bank:admin_reject_request' reference=request_obj.reference %}" style="display: flex; gap: 1rem; align-items: center;">
+            {% csrf_token %}
+            <input type="text" name="rejection_reason" class="form-control" placeholder="Reason for rejection (e.g. Stock reserved for trauma ICU, doctor verification needed)" required style="flex: 1;">
+            <button type="submit" class="btn btn-danger">Reject Request</button>
+          </form>
+        </div>
+
+      {% elif request_obj.status == 'ACCEPTED_RESERVED' %}
+        <div style="display: flex; gap: 1rem; align-items: center;">
+          <a href="{% url 'blood_bank:admin_verify_token' %}?token={{ reservation.token }}" class="btn btn-primary btn-lg">
+            &#9989; Proceed to Counter Token Verification &rarr;
+          </a>
+          <span style="font-size: 0.88rem; color: var(--text-muted);">
+            Units are currently reserved. Counter staff can verify the token when the attendant arrives.
+          </span>
+        </div>
+
+      {% elif request_obj.status == 'CHECKED_IN' %}
+        <div style="display: flex; gap: 1rem; align-items: center;">
+          <a href="{% url 'blood_bank:admin_issue_blood' token=reservation.token %}" class="btn btn-primary btn-lg">
+            &#129514; Proceed to Blood Issue Form &rarr;
+          </a>
+          <span style="font-size: 0.88rem; color: var(--text-muted);">
+            Attendant has checked in at the counter. Complete cross-matching checklist to finalize issue.
+          </span>
+        </div>
+
+      {% else %}
+        <div style="font-size: 0.95rem; color: var(--text-muted);">
+          This request is in final status: <strong>{{ request_obj.get_status_display }}</strong>. No further administrative action required.
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

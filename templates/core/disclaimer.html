@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="container" style="padding-top: 2.5rem; padding-bottom: 3.5rem;">
+  <div style="max-width: 800px; margin: 0 auto; background-color: #FFFFFF; border: 1px solid var(--border-color); border-radius: var(--radius-lg); padding: 2.5rem; box-shadow: var(--shadow-sm); line-height: 1.7;">
+    <span class="badge badge-danger" style="margin-bottom: 0.75rem;">Statutory & Regulatory Disclosure</span>
+    <h1 style="font-size: 2.2rem; font-weight: 900; color: var(--text-dark); margin-bottom: 1rem;">
+      Regulatory & Medical Disclaimer
+    </h1>
+
+    <div style="background-color: var(--color-warning-bg); border-left: 5px solid var(--color-warning); padding: 1.25rem; border-radius: var(--radius-sm); margin-bottom: 1.75rem;">
+      <strong style="color: #78350F;">College Project Software Prototype</strong>
+      <p style="font-size: 0.9rem; color: #78350F; margin-top: 0.25rem;">
+        Vita Blood Bank is developed as a computer engineering academic demonstration system. Unless deployed and operated in direct coordination with a government-licensed blood center with authorized pathology personnel, it operates in educational simulation mode.
+      </p>
+    </div>
+
+    <h3 style="color: var(--primary-red); font-size: 1.2rem; font-weight: 700; margin-top: 1.5rem; margin-bottom: 0.5rem;">
+      1. Nature of Tokens and Reservations
+    </h3>
+    <p style="font-size: 0.92rem; color: var(--text-dark);">
+      A reservation token minted by Vita Blood Bank (e.g. <code>VB-8K92-741X</code>) represents a temporary database inventory reservation reference. It does <strong>NOT</strong> constitute clinical clearance, medical compatibility clearance, or an unconditional guarantee that blood will be issued.
+    </p>
+
+    <h3 style="color: var(--primary-red); font-size: 1.2rem; font-weight: 700; margin-top: 1.5rem; margin-bottom: 0.5rem;">
+      2. Clinical Compatibility & Verification
+    </h3>
+    <p style="font-size: 0.92rem; color: var(--text-dark);">
+      Transfusion medicine requires physical blood grouping, Rh typing, cross-matching, antibody screening, and serological safety tests for transmissible infections (HIV, Hepatitis B/C, Syphilis, Malaria). No web application administrator or digital system can substitute for authorized clinical pathology testing.
+    </p>
+
+    <h3 style="color: var(--primary-red); font-size: 1.2rem; font-weight: 700; margin-top: 1.5rem; margin-bottom: 0.5rem;">
+      3. Original Doctor's Prescription
+    </h3>
+    <p style="font-size: 0.92rem; color: var(--text-dark);">
+      All blood units will only be issued upon presentation and physical verification of a valid, signed doctor's prescription from an accredited hospital, accompanied by an authorized attendant's government photo identification.
+    </p>
+
+    <h3 style="color: var(--primary-red); font-size: 1.2rem; font-weight: 700; margin-top: 1.5rem; margin-bottom: 0.5rem;">
+      4. Emergency Situations
+    </h3>
+    <p style="font-size: 0.92rem; color: var(--text-dark);">
+      In life-threatening trauma or emergency obstetric hemorrhages, citizens should immediately dial national emergency ambulance services (108 / 102) and proceed directly to the nearest trauma hospital rather than waiting for an online ticket review.
+    </p>
+  </div>
+</div>
+{% endblock %}

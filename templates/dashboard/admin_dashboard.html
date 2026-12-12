@@ -1,0 +1,267 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="dashboard-wrapper">
+  <!-- Admin Navigation Sidebar -->
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <div class="sidebar-user">Vita Admin Portal</div>
+      <div class="sidebar-username" style="color: var(--primary-red);">{{ user.full_name|default:user.username }}</div>
+    </div>
+
+    <ul class="sidebar-menu">
+      <li class="sidebar-label">Operations</li>
+      <li class="sidebar-item active">
+        <a href="{% url 'blood_bank:admin_dashboard' %}"><span>&#128202;</span> 1. Admin Overview</a>
+      </li>
+      <li class="sidebar-item">
+        <a href="{% url 'blood_bank:admin_inventory' %}"><span>&#129656;</span> 2. Manage Blood Stock</a>
+      </li>
+      <li class="sidebar-item">
+        <a href="{% url 'blood_bank:admin_requests' %}"><span>&#128221;</span> 3. All Blood Requests</a>
+      </li>
+      <li class="sidebar-item">
+        <a href="{% url 'blood_bank:admin_requests' %}?status=PENDING"><span>&#9203;</span> 4. Pending Requests</a>
+      </li>
+      <li class="sidebar-item">
+        <a href="{% url 'blood_bank:admin_requests' %}?status=UNDER_REVIEW"><span>&#128269;</span> 5. Under Review</a>
+      </li>
+      <li class="sidebar-item">
+        <a href="{% url 'blood_bank:admin_reservations' %}"><span>&#128272;</span> 6. Approved Reservations</a>
+      </li>
+      <li class="sidebar-item">
+        <a href="{% url 'blood_bank:admin_verify_token' %}"><span>&#9989;</span> 7. Token Verification</a>
+      </li>
+      <li class="sidebar-item">
+        <a href="{% url 'blood_bank:admin_issue_records' %}"><span>&#129514;</span> 8. Blood Issue Records</a>
+      </li>
+      <li class="sidebar-item">
+        <a href="{% url 'blood_bank:admin_audit_log' %}"><span>&#128220;</span> 9. Stock Audit History</a>
+      </li>
+
+      <li class="sidebar-label">Management</li>
+      <li class="sidebar-item">
+        <a href="{% url 'accounts:admin_users' %}"><span>&#128101;</span> 10. Registered Users</a>
+      </li>
+      <li class="sidebar-item">
+        <a href="{% url 'support:admin_tickets' %}"><span>&#128172;</span> 11. Customer Care</a>
+      </li>
+      <li class="sidebar-item">
+        <a href="{% url 'blood_bank:admin_reports' %}"><span>&#128200;</span> 12. Reports & Analytics</a>
+      </li>
+      <li class="sidebar-item">
+        <a href="/django-admin/" target="_blank"><span>&#9881;</span> 13. Django Admin</a>
+      </li>
+      <li class="sidebar-item" style="margin-top: 1rem;">
+        <a href="{% url 'accounts:logout' %}" style="color: var(--color-danger);"><span>&#128682;</span> 14. Logout</a>
+      </li>
+    </ul>
+  </aside>
+
+  <!-- Admin Main Content -->
+  <main class="dashboard-main">
+    <div class="page-header">
+      <div>
+        <h1 class="page-title">Administrator Overview</h1>
+        <p class="page-subtitle">Central management dashboard for stock monitoring, request approval, and blood issuance.</p>
+      </div>
+      <div style="display: flex; gap: 10px;">
+        <a href="{% url 'blood_bank:admin_verify_token' %}" class="btn btn-outline-primary">
+          &#128272; Verify Token Counter
+        </a>
+        <a href="{% url 'blood_bank:admin_inventory' %}" class="btn btn-primary">
+          &#129656; Adjust Stock
+        </a>
+      </div>
+    </div>
+
+    <!-- 8 Summary Metric Cards -->
+    <div class="metrics-grid">
+      <div class="metric-card">
+        <div class="metric-header">
+          <span class="metric-label">Registered Users</span>
+          <div class="metric-icon">&#128101;</div>
+        </div>
+        <div class="metric-value">{{ total_users }}</div>
+        <div class="metric-footer">Public citizen accounts</div>
+      </div>
+
+      <div class="metric-card">
+        <div class="metric-header">
+          <span class="metric-label">Total Requests</span>
+          <div class="metric-icon">&#128221;</div>
+        </div>
+        <div class="metric-value">{{ total_requests }}</div>
+        <div class="metric-footer">All-time submissions</div>
+      </div>
+
+      <div class="metric-card">
+        <div class="metric-header">
+          <span class="metric-label">Pending Review</span>
+          <div class="metric-icon" style="background-color: var(--color-warning-bg); color: var(--color-warning);">&#9203;</div>
+        </div>
+        <div class="metric-value" style="color: var(--color-warning);">{{ pending_requests }}</div>
+        <div class="metric-footer">Needs clinical review</div>
+      </div>
+
+      <div class="metric-card">
+        <div class="metric-header">
+          <span class="metric-label">Accepted Reservations</span>
+          <div class="metric-icon" style="background-color: var(--color-info-bg); color: var(--color-info);">&#128077;</div>
+        </div>
+        <div class="metric-value" style="color: var(--color-info);">{{ accepted_reservations }}</div>
+        <div class="metric-footer">Active reservation tokens</div>
+      </div>
+
+      <div class="metric-card">
+        <div class="metric-header">
+          <span class="metric-label">Physical In Storage</span>
+          <div class="metric-icon">&#129656;</div>
+        </div>
+        <div class="metric-value">{{ total_physical }}</div>
+        <div class="metric-footer">Units physically in cold stock</div>
+      </div>
+
+      <div class="metric-card">
+        <div class="metric-header">
+          <span class="metric-label">Reserved Units</span>
+          <div class="metric-icon" style="background-color: var(--color-warning-bg); color: var(--color-warning);">&#128274;</div>
+        </div>
+        <div class="metric-value" style="color: var(--color-warning);">{{ total_reserved }}</div>
+        <div class="metric-footer">Allocated to uncollected tokens</div>
+      </div>
+
+      <div class="metric-card">
+        <div class="metric-header">
+          <span class="metric-label">Available Units</span>
+          <div class="metric-icon" style="background-color: var(--color-success-bg); color: var(--color-success);">&#10003;</div>
+        </div>
+        <div class="metric-value" style="color: var(--color-success);">{{ total_available }}</div>
+        <div class="metric-footer">Physical &minus; Reserved</div>
+      </div>
+
+      <div class="metric-card">
+        <div class="metric-header">
+          <span class="metric-label">Cumulative Issued</span>
+          <div class="metric-icon" style="background-color: var(--light-red); color: var(--primary-red);">&#129514;</div>
+        </div>
+        <div class="metric-value" style="color: var(--primary-red);">{{ total_issued }}</div>
+        <div class="metric-footer">Physically handed over</div>
+      </div>
+    </div>
+
+    <!-- Inventory Quick Overview Table -->
+    <div class="table-card">
+      <div class="table-header">
+        <h3 class="table-title">Current Recorded Blood Stock Levels</h3>
+        <a href="{% url 'blood_bank:admin_inventory' %}" style="font-size: 0.85rem; font-weight: 700;">Manage All Stock &rarr;</a>
+      </div>
+      <div class="table-responsive">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Blood Group</th>
+              <th>Physical Held</th>
+              <th>Active Reserved</th>
+              <th>Available Units</th>
+              <th>Capacity</th>
+              <th>Level %</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for inv in inventories %}
+              <tr>
+                <td>
+                  <span style="font-size: 1.15rem; font-weight: 900; color: var(--primary-red);">{{ inv.blood_group }}</span>
+                </td>
+                <td style="font-weight: 700;">{{ inv.physical_units }} U</td>
+                <td style="color: var(--color-warning); font-weight: 700;">{{ inv.active_reserved_units }} U</td>
+                <td style="color: var(--color-success); font-weight: 900; font-size: 1.05rem;">{{ inv.available_units }} U</td>
+                <td>{{ inv.configured_capacity }} U</td>
+                <td style="width: 140px;">
+                  <div style="font-size: 0.8rem; font-weight: 700; margin-bottom: 2px;">{{ inv.stock_percentage }}%</div>
+                  <div class="progress-bar-bg" style="height: 6px;">
+                    <div class="progress-bar-fill {% if inv.stock_percentage >= 50 %}progress-green{% elif inv.stock_percentage >= 25 %}progress-yellow{% else %}progress-red{% endif %}" 
+                         style="width: {{ inv.stock_percentage }}%;"></div>
+                  </div>
+                </td>
+                <td><span class="badge {{ inv.status_badge_class }}">{{ inv.status_label }}</span></td>
+                <td>
+                  <a href="{% url 'blood_bank:admin_inventory' %}?group={{ inv.blood_group }}" class="btn btn-secondary btn-sm">
+                    Adjust
+                  </a>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Recent Requests Table -->
+    <div class="table-card">
+      <div class="table-header">
+        <h3 class="table-title">Recent Inflow Requests</h3>
+        <a href="{% url 'blood_bank:admin_requests' %}" style="font-size: 0.85rem; font-weight: 700;">View All Requests &rarr;</a>
+      </div>
+      <div class="table-responsive">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Reference</th>
+              <th>Requester</th>
+              <th>Patient</th>
+              <th>Group</th>
+              <th>Units</th>
+              <th>Urgency</th>
+              <th>Status</th>
+              <th>Submitted</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for req in recent_requests %}
+              <tr>
+                <td>
+                  <a href="{% url 'blood_bank:admin_request_detail' reference=req.reference %}" style="font-family: var(--font-mono); font-weight: 700;">
+                    {{ req.reference }}
+                  </a>
+                </td>
+                <td>{{ req.requester_name }}</td>
+                <td>{{ req.patient_name }}</td>
+                <td><span style="font-weight: 900; color: var(--primary-red);">{{ req.blood_group }}</span></td>
+                <td>{{ req.units_requested }} U</td>
+                <td>
+                  {% if req.urgency == 'CRITICAL' %}
+                    <span class="badge badge-danger">Emergency</span>
+                  {% elif req.urgency == 'URGENT' %}
+                    <span class="badge badge-warning">Urgent</span>
+                  {% else %}
+                    <span class="badge badge-secondary">Routine</span>
+                  {% endif %}
+                </td>
+                <td><span class="badge {{ req.status_badge_class }}">{{ req.get_status_display }}</span></td>
+                <td style="font-size: 0.82rem; color: var(--text-muted);">{{ req.created_at|date:"M d, H:i" }}</td>
+                <td>
+                  <a href="{% url 'blood_bank:admin_request_detail' reference=req.reference %}" class="btn btn-primary btn-sm">
+                    Review &rarr;
+                  </a>
+                </td>
+              </tr>
+            {% empty %}
+              <tr>
+                <td colspan="9" style="text-align: center; color: var(--text-muted); padding: 2rem;">
+                  No requests recorded in system.
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+</div>
+{% endblock %}

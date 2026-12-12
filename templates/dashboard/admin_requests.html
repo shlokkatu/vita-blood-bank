@@ -1,0 +1,136 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="container-fluid" style="padding: 2rem 1.5rem;">
+  <div style="max-width: 1250px; margin: 0 auto;">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; flex-wrap: wrap; gap: 1rem;">
+      <div>
+        <a href="{% url 'blood_bank:admin_dashboard' %}" style="font-size: 0.88rem; font-weight: 600;">&larr; Back to Admin Overview</a>
+        <h1 style="font-size: 2.2rem; font-weight: 800; color: var(--text-dark); margin-top: 0.25rem;">
+          Manage Blood Requests
+        </h1>
+        <p style="color: var(--text-muted); font-size: 0.95rem;">
+          Review incoming requests, verify recorded availability, and approve reservations.
+        </p>
+      </div>
+      <div style="font-size: 0.9rem; font-weight: 700; color: var(--text-muted);">
+        Total: {{ total_count }} request(s)
+      </div>
+    </div>
+
+    <!-- Search & Filter Controls -->
+    <div style="background-color: #FFFFFF; border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 1.25rem; margin-bottom: 1.5rem; box-shadow: var(--shadow-sm);">
+      <form method="get" style="display: flex; gap: 1rem; align-items: center; flex-wrap: wrap;">
+        <div style="flex: 1; min-width: 220px;">
+          <input type="text" name="q" value="{{ search_query }}" class="form-control" placeholder="Search by reference, patient, hospital, phone...">
+        </div>
+
+        <div style="width: 160px;">
+          <select name="status" class="form-select" onchange="this.form.submit()">
+            <option value="">All Statuses</option>
+            {% for st_code, st_label in statuses %}
+              <option value="{{ st_code }}" {% if status_filter == st_code %}selected{% endif %}>{{ st_label }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div style="width: 130px;">
+          <select name="blood_group" class="form-select" onchange="this.form.submit()">
+            <option value="">All Groups</option>
+            {% for bg in blood_groups %}
+              <option value="{{ bg }}" {% if blood_group_filter == bg %}selected{% endif %}>{{ bg }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-sm">Filter</button>
+        {% if search_query or status_filter or blood_group_filter %}
+          <a href="{% url 'blood_bank:admin_requests' %}" class="btn btn-secondary btn-sm">Reset</a>
+        {% endif %}
+      </form>
+    </div>
+
+    <!-- Requests Table -->
+    <div class="table-card">
+      <div class="table-responsive">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Reference</th>
+              <th>Requester</th>
+              <th>Patient</th>
+              <th>Group</th>
+              <th>Units</th>
+              <th>Hospital / City</th>
+              <th>Urgency</th>
+              <th>Status</th>
+              <th>Submitted</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for req in requests_page %}
+              <tr>
+                <td>
+                  <a href="{% url 'blood_bank:admin_request_detail' reference=req.reference %}" style="font-family: var(--font-mono); font-weight: 700;">
+                    {{ req.reference }}
+                  </a>
+                </td>
+                <td>
+                  <div style="font-weight: 600;">{{ req.requester_name }}</div>
+                  <div style="font-size: 0.78rem; color: var(--text-muted);">{{ req.contact_number }}</div>
+                </td>
+                <td style="font-weight: 600;">{{ req.patient_name }}</td>
+                <td><span style="font-weight: 900; color: var(--primary-red); font-size: 1.05rem;">{{ req.blood_group }}</span></td>
+                <td><strong>{{ req.units_requested }}</strong> U</td>
+                <td>
+                  <div style="font-size: 0.88rem;">{{ req.hospital_name|truncatechars:22 }}</div>
+                  <div style="font-size: 0.75rem; color: var(--text-muted);">{{ req.city_location }}</div>
+                </td>
+                <td>
+                  {% if req.urgency == 'CRITICAL' %}
+                    <span class="badge badge-danger">Emergency</span>
+                  {% elif req.urgency == 'URGENT' %}
+                    <span class="badge badge-warning">Urgent</span>
+                  {% else %}
+                    <span class="badge badge-secondary">Routine</span>
+                  {% endif %}
+                </td>
+                <td><span class="badge {{ req.status_badge_class }}">{{ req.get_status_display }}</span></td>
+                <td style="font-size: 0.82rem; color: var(--text-muted);">{{ req.created_at|date:"M d, H:i" }}</td>
+                <td>
+                  <a href="{% url 'blood_bank:admin_request_detail' reference=req.reference %}" class="btn btn-primary btn-sm">
+                    Review &rarr;
+                  </a>
+                </td>
+              </tr>
+            {% empty %}
+              <tr>
+                <td colspan="10" style="text-align: center; color: var(--text-muted); padding: 3rem;">
+                  No blood requests match your filter criteria.
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Pagination -->
+      {% if requests_page.has_other_pages %}
+        <div style="padding: 1.25rem; display: flex; justify-content: center; gap: 8px; border-top: 1px solid var(--border-color);">
+          {% if requests_page.has_previous %}
+            <a href="?page={{ requests_page.previous_page_number }}{% if search_query %}&q={{ search_query }}{% endif %}{% if status_filter %}&status={{ status_filter }}{% endif %}{% if blood_group_filter %}&blood_group={{ blood_group_filter }}{% endif %}" class="btn btn-secondary btn-sm">&laquo; Previous</a>
+          {% endif %}
+          <span style="font-size: 0.88rem; display: flex; align-items: center; padding: 0 10px; color: var(--text-muted);">
+            Page {{ requests_page.number }} of {{ requests_page.paginator.num_pages }}
+          </span>
+          {% if requests_page.has_next %}
+            <a href="?page={{ requests_page.next_page_number }}{% if search_query %}&q={{ search_query }}{% endif %}{% if status_filter %}&status={{ status_filter }}{% endif %}{% if blood_group_filter %}&blood_group={{ blood_group_filter }}{% endif %}" class="btn btn-secondary btn-sm">Next &raquo;</a>
+          {% endif %}
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,92 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="container" style="padding: 2.5rem 1.25rem;">
+  <div style="max-width: 750px; margin: 0 auto;">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+      <div>
+        <h1 style="font-size: 2rem; font-weight: 800; color: var(--text-dark);">
+          My Profile & Account Settings
+        </h1>
+        <p style="color: var(--text-muted); font-size: 0.9rem;">
+          Manage your personal information and contact details.
+        </p>
+      </div>
+      <a href="{% url 'accounts:dashboard' %}" class="btn btn-secondary btn-sm">&larr; Back to Dashboard</a>
+    </div>
+
+    <div class="form-card" style="margin: 0; max-width: 100%;">
+      <div style="display: flex; align-items: center; gap: 1.5rem; padding-bottom: 1.5rem; margin-bottom: 1.5rem; border-bottom: 1px solid var(--border-color);">
+        <div style="width: 64px; height: 64px; border-radius: 50%; background-color: var(--light-red); color: var(--primary-red); font-size: 1.8rem; font-weight: 800; display: flex; align-items: center; justify-content: center;">
+          {{ user.username|slice:":1"|upper }}
+        </div>
+        <div>
+          <h3 style="font-size: 1.25rem; font-weight: 800; color: var(--text-dark);">{{ user.full_name|default:user.username }}</h3>
+          <div style="font-size: 0.85rem; color: var(--text-muted);">
+            Username: <strong>@{{ user.username }}</strong> &bull; Role: <span class="badge badge-primary">{{ user.get_role_display }}</span>
+          </div>
+          <div style="font-size: 0.78rem; color: var(--text-light); margin-top: 2px;">
+            Member since {{ user.date_joined|date:"F d, Y" }}
+          </div>
+        </div>
+      </div>
+
+      <form method="post" novalidate>
+        {% csrf_token %}
+
+        <div class="form-group">
+          <label class="form-label" for="{{ form.full_name.id_for_label }}">Full Name</label>
+          {{ form.full_name }}
+          {% if form.full_name.errors %}
+            <div class="form-error">{{ form.full_name.errors.0 }}</div>
+          {% endif %}
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+          <div class="form-group">
+            <label class="form-label" for="{{ form.email.id_for_label }}">Email Address</label>
+            {{ form.email }}
+            {% if form.email.errors %}
+              <div class="form-error">{{ form.email.errors.0 }}</div>
+            {% endif %}
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="{{ form.phone_number.id_for_label }}">Mobile Number</label>
+            {{ form.phone_number }}
+            {% if form.phone_number.errors %}
+              <div class="form-error">{{ form.phone_number.errors.0 }}</div>
+            {% endif %}
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="{{ form.city.id_for_label }}">City / Location</label>
+          {{ form.city }}
+          {% if form.city.errors %}
+            <div class="form-error">{{ form.city.errors.0 }}</div>
+          {% endif %}
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="{{ form.address.id_for_label }}">Residential Address</label>
+          {{ form.address }}
+          {% if form.address.errors %}
+            <div class="form-error">{{ form.address.errors.0 }}</div>
+          {% endif %}
+        </div>
+
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 2rem;">
+          <a href="{% url 'accounts:change_password' %}" class="btn btn-outline-primary">
+            Change Password &rarr;
+          </a>
+          <button type="submit" class="btn btn-primary">
+            Save Profile Changes
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

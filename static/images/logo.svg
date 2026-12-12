@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100%" height="100%">
+  <defs>
+    <linearGradient id="bloodGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#E53935" />
+      <stop offset="50%" stop-color="#D32F2F" />
+      <stop offset="100%" stop-color="#B71C1C" />
+    </linearGradient>
+    <filter id="softGlow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="4" stdDeviation="4" flood-color="#B71C1C" flood-opacity="0.35"/>
+    </filter>
+  </defs>
+  
+  <!-- Outer drop shadow & shape -->
+  <path d="M50 8 C50 8, 20 50, 20 68 C20 84.5685 33.4315 98 50 98 C66.5685 98 80 84.5685 80 68 C80 50, 50 8, 50 8 Z" 
+        fill="url(#bloodGrad)" 
+        filter="url(#softGlow)"/>
+        
+  <!-- Specular highlight on drop -->
+  <path d="M36 40 C32 48, 30 56, 30 65 C30 68, 32 68, 33 64 C35 56, 40 48, 44 42 C45 40, 42 38, 36 40 Z" 
+        fill="#FFFFFF" 
+        opacity="0.35"/>
+        
+  <!-- Medical white cross in heart of drop -->
+  <g fill="#FFFFFF">
+    <rect x="46" y="52" width="8" height="24" rx="3" />
+    <rect x="38" y="60" width="24" height="8" rx="3" />
+  </g>
+</svg>

@@ -1,0 +1,101 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="container" style="padding: 2.5rem 1.25rem;">
+  <div class="form-card" style="max-width: 750px;">
+    <div style="margin-bottom: 2rem; border-bottom: 1px solid var(--border-color); padding-bottom: 1rem;">
+      <a href="{% url 'blood_bank:admin_verify_token' %}?token={{ reservation.token }}" style="font-size: 0.88rem; font-weight: 600;">&larr; Back to Token Counter</a>
+      <h1 style="font-size: 2rem; font-weight: 900; color: var(--text-dark); margin-top: 0.35rem;">
+        Record Physical Blood Issue
+      </h1>
+      <p style="color: var(--text-muted); font-size: 0.92rem;">
+        Token: <span style="font-family: var(--font-mono); font-weight: 800; color: var(--primary-red);">{{ reservation.token }}</span>
+      </p>
+    </div>
+
+    <!-- Summary Box -->
+    <div style="background-color: var(--bg-subtle); border-radius: var(--radius-sm); padding: 1.25rem; margin-bottom: 1.75rem; display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1rem;">
+      <div>
+        <span style="font-size: 0.75rem; text-transform: uppercase; font-weight: 700; color: var(--text-muted); display: block;">Patient</span>
+        <strong>{{ reservation.request.patient_name }}</strong>
+      </div>
+      <div>
+        <span style="font-size: 0.75rem; text-transform: uppercase; font-weight: 700; color: var(--text-muted); display: block;">Blood Group</span>
+        <strong style="color: var(--primary-red); font-size: 1.2rem;">{{ reservation.request.blood_group }}</strong>
+      </div>
+      <div>
+        <span style="font-size: 0.75rem; text-transform: uppercase; font-weight: 700; color: var(--text-muted); display: block;">Units to Issue</span>
+        <strong>{{ reservation.units_reserved }} Unit(s)</strong>
+      </div>
+      <div>
+        <span style="font-size: 0.75rem; text-transform: uppercase; font-weight: 700; color: var(--text-muted); display: block;">Hospital</span>
+        <span>{{ reservation.request.hospital_name }}</span>
+      </div>
+    </div>
+
+    <!-- Mandatory Verification Form -->
+    <form method="post" novalidate>
+      {% csrf_token %}
+
+      <div style="background-color: #FFFFFF; border: 1px solid var(--border-color); border-radius: var(--radius-sm); padding: 1.25rem; margin-bottom: 1.5rem;">
+        <h4 style="font-size: 1rem; font-weight: 800; color: var(--primary-red); margin-bottom: 0.75rem;">
+          Mandatory Clinical Safety Verifications
+        </h4>
+
+        <div class="form-check" style="margin-bottom: 0.75rem;">
+          {{ form.prescription_verified }}
+          <label for="{{ form.prescription_verified.id_for_label }}" style="font-weight: 600; font-size: 0.92rem; color: var(--text-dark); cursor: pointer;">
+            1. Original Doctor's Prescription Physically Inspected & Signed
+          </label>
+        </div>
+        {% if form.prescription_verified.errors %}
+          <div class="form-error" style="margin-left: 28px;">{{ form.prescription_verified.errors.0 }}</div>
+        {% endif %}
+
+        <div class="form-check" style="margin-bottom: 0.75rem;">
+          {{ form.id_proof_verified }}
+          <label for="{{ form.id_proof_verified.id_for_label }}" style="font-weight: 600; font-size: 0.92rem; color: var(--text-dark); cursor: pointer;">
+            2. Government Photo ID of Recipient / Attendant Verified
+          </label>
+        </div>
+        {% if form.id_proof_verified.errors %}
+          <div class="form-error" style="margin-left: 28px;">{{ form.id_proof_verified.errors.0 }}</div>
+        {% endif %}
+
+        <div class="form-check">
+          {{ form.compatibility_checked }}
+          <label for="{{ form.compatibility_checked.id_for_label }}" style="font-weight: 600; font-size: 0.92rem; color: var(--text-dark); cursor: pointer;">
+            3. Laboratory Blood Compatibility & Cross-Matching Tests Authorized
+          </label>
+        </div>
+        {% if form.compatibility_checked.errors %}
+          <div class="form-error" style="margin-left: 28px;">{{ form.compatibility_checked.errors.0 }}</div>
+        {% endif %}
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="{{ form.notes.id_for_label }}">Blood Bag Serial Numbers & Staff Remarks</label>
+        {{ form.notes }}
+        <div class="form-text">e.g. Bag #BAG-88219, PRBC Unit, Transfusion bag temperature verified 4°C</div>
+        {% if form.notes.errors %}
+          <div class="form-error">{{ form.notes.errors.0 }}</div>
+        {% endif %}
+      </div>
+
+      <div style="background-color: var(--color-warning-bg); border-left: 4px solid var(--color-warning); padding: 0.85rem 1rem; border-radius: var(--radius-sm); font-size: 0.85rem; color: #78350F; margin: 1.5rem 0;">
+        <strong>Irreversible Operation:</strong> Confirming this physical issue will permanently decrement physical cold-storage units, consume token <code>{{ reservation.token }}</code>, and generate an immutable blood issue audit record.
+      </div>
+
+      <div style="display: flex; gap: 1rem;">
+        <a href="{% url 'blood_bank:admin_verify_token' %}?token={{ reservation.token }}" class="btn btn-secondary" style="flex: 1;">
+          Cancel
+        </a>
+        <button type="submit" class="btn btn-primary btn-lg" style="flex: 2;">
+          &#129514; Confirm & Record Blood Issue
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,77 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="container" style="padding-top: 2.5rem; padding-bottom: 3.5rem;">
+  <div style="max-width: 800px; margin: 0 auto;">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; flex-wrap: wrap; gap: 1rem;">
+      <div>
+        <a href="{% url 'accounts:dashboard' %}" style="font-size: 0.88rem; font-weight: 600;">&larr; Back to Dashboard</a>
+        <h1 style="font-size: 2.2rem; font-weight: 800; color: var(--text-dark); margin-top: 0.25rem;">
+          In-App Notifications
+        </h1>
+        <p style="color: var(--text-muted); font-size: 0.95rem;">
+          Real-time updates regarding your blood requests, reservation tokens, and care advisories.
+        </p>
+      </div>
+      <div>
+        <a href="{% url 'notifications:mark_all_read' %}" class="btn btn-secondary btn-sm">
+          Mark All as Read
+        </a>
+      </div>
+    </div>
+
+    <!-- Notification Cards List -->
+    <div style="display: flex; flex-direction: column; gap: 1rem;">
+      {% for notif in notifications %}
+        <div style="background-color: #FFFFFF; border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 1.25rem 1.5rem; box-shadow: var(--shadow-sm); display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; {% if not notif.is_read %}border-left: 5px solid var(--primary-red);{% endif %}">
+          <div style="flex: 1;">
+            <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 0.35rem;">
+              <h3 style="font-size: 1.05rem; font-weight: 700; color: var(--text-dark);">{{ notif.title }}</h3>
+              {% if not notif.is_read %}
+                <span class="badge badge-primary">New</span>
+              {% endif %}
+            </div>
+            <p style="font-size: 0.92rem; color: var(--text-muted); line-height: 1.5;">
+              {{ notif.message }}
+            </p>
+            <div style="font-size: 0.78rem; color: var(--text-light); margin-top: 0.5rem;">
+              {{ notif.created_at|date:"M d, Y - h:i A" }} ({{ notif.created_at|timesince }} ago)
+            </div>
+          </div>
+          {% if not notif.is_read %}
+            <div>
+              <a href="{% url 'notifications:mark_read' pk=notif.pk %}" class="btn btn-secondary btn-sm" title="Mark as read">
+                &#10003; Read
+              </a>
+            </div>
+          {% endif %}
+        </div>
+      {% empty %}
+        <div style="background-color: #FFFFFF; border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 3rem; text-align: center;">
+          <div style="font-size: 2.5rem; margin-bottom: 0.5rem;">&#128227;</div>
+          <h3 style="font-size: 1.2rem; font-weight: 700; color: var(--text-dark);">No Notifications</h3>
+          <p style="color: var(--text-muted); font-size: 0.9rem; margin-top: 0.25rem;">
+            You're all caught up! New updates on your blood requests will appear here.
+          </p>
+        </div>
+      {% endfor %}
+    </div>
+
+    <!-- Pagination -->
+    {% if notifications.has_other_pages %}
+      <div style="display: flex; justify-content: center; gap: 8px; margin-top: 2rem;">
+        {% if notifications.has_previous %}
+          <a href="?page={{ notifications.previous_page_number }}" class="btn btn-secondary btn-sm">&laquo; Previous</a>
+        {% endif %}
+        <span style="font-size: 0.88rem; display: flex; align-items: center; padding: 0 10px; color: var(--text-muted);">
+          Page {{ notifications.number }} of {{ notifications.paginator.num_pages }}
+        </span>
+        {% if notifications.has_next %}
+          <a href="?page={{ notifications.next_page_number }}" class="btn btn-secondary btn-sm">Next &raquo;</a>
+        {% endif %}
+      </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

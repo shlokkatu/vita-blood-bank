@@ -1,0 +1,161 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{ title|default:BRAND_NAME }} - Online Blood Reservation & Management</title>
+  <link rel="stylesheet" href="{% static 'css/style.css' %}">
+  <link rel="icon" type="image/svg+xml" href="{% static 'images/logo.svg' %}">
+</head>
+<body>
+
+  <!-- Regulatory & Educational Prototype Notice Banner -->
+  <div class="prototype-disclaimer-banner">
+    <strong>Educational Prototype Notice:</strong> Vita Blood Bank is a digital availability & reservation system. Tokens represent reservation references, not clinical clearance. Original doctor prescription required. <a href="{% url 'core:disclaimer' %}">Read Disclaimer &rarr;</a>
+  </div>
+
+  <!-- Main Navigation Bar -->
+  <nav class="navbar">
+    <div class="container navbar-inner">
+      <a href="{% url 'core:home' %}" class="brand-logo">
+        <img src="{% static 'images/logo.svg' %}" alt="Vita Blood Bank Logo" class="brand-icon">
+        <div class="brand-text">
+          <span class="brand-name">{{ BRAND_NAME }}</span>
+          <span class="brand-tagline">{{ TAGLINE }}</span>
+        </div>
+      </a>
+
+      <!-- Desktop Links -->
+      <ul class="nav-links">
+        <li><a href="{% url 'core:home' %}" class="nav-link">Home</a></li>
+        <li><a href="{% url 'blood_bank:availability' %}" class="nav-link">Blood Availability</a></li>
+        <li><a href="{% url 'core:services' %}" class="nav-link">Our Services</a></li>
+        <li><a href="{% url 'core:about' %}" class="nav-link">About Us</a></li>
+        <li><a href="{% url 'core:faq' %}" class="nav-link">FAQ & Help</a></li>
+        
+        {% if user.is_authenticated %}
+          {% if user.is_blood_admin %}
+            <li><a href="{% url 'blood_bank:admin_dashboard' %}" class="nav-link" style="color: var(--primary-red); font-weight:700;">Admin Portal</a></li>
+          {% else %}
+            <li><a href="{% url 'accounts:dashboard' %}" class="nav-link">My Dashboard</a></li>
+            <li><a href="{% url 'blood_bank:request_blood' %}" class="nav-link">Request Blood</a></li>
+          {% endif %}
+        {% endif %}
+      </ul>
+
+      <!-- User Auth Actions -->
+      <div class="nav-actions">
+        {% if user.is_authenticated %}
+          {% if not user.is_blood_admin %}
+            <a href="{% url 'notifications:list' %}" class="btn btn-secondary btn-sm" title="Notifications">
+              Alerts
+              {% if unread_notifications_count > 0 %}
+                <span class="badge badge-danger">{{ unread_notifications_count }}</span>
+              {% endif %}
+            </a>
+          {% endif %}
+
+          <a href="{% if user.is_blood_admin %}{% url 'blood_bank:admin_dashboard' %}{% else %}{% url 'accounts:dashboard' %}{% endif %}" class="btn btn-outline-primary btn-sm">
+            {{ user.full_name|default:user.username }}
+          </a>
+          <a href="{% url 'accounts:logout' %}" class="btn btn-secondary btn-sm">Logout</a>
+        {% else %}
+          <a href="{% url 'accounts:login' %}" class="btn btn-secondary btn-sm">Log In</a>
+          <a href="{% url 'accounts:register' %}" class="btn btn-primary btn-sm">Register</a>
+        {% endif %}
+
+        <button class="mobile-menu-btn" aria-label="Toggle navigation">&#9776;</button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Flash Alerts -->
+  {% if messages %}
+    <div class="alerts-wrapper">
+      {% for message in messages %}
+        <div class="alert alert-{{ message.tags|default:'info' }}">
+          <span>{{ message }}</span>
+          <button class="alert-close" aria-label="Close">&times;</button>
+        </div>
+      {% endfor %}
+    </div>
+  {% endif %}
+
+  <!-- Main Content Block -->
+  <main class="main-content">
+    {% block content %}{% endblock %}
+  </main>
+
+  <!-- Modern Accessible Footer -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <div style="display: flex; align-items: center; gap: 10px;">
+            <img src="{% static 'images/logo.svg' %}" alt="Logo" style="width: 32px; height: 32px;">
+            <h4>{{ BRAND_NAME }}</h4>
+          </div>
+          <p style="font-size: 0.85rem; line-height: 1.5;">
+            A centralized digital blood inventory and reservation management platform designed to connect hospitals, doctors, and citizens with recorded blood availability in real time.
+          </p>
+          <div style="margin-top: 0.5rem; font-size: 0.8rem; color: #E2E8F0;">
+            <strong>Emergency Helpline:</strong> 108 / 104 (National Health Support)
+          </div>
+        </div>
+
+        <div>
+          <h5 class="footer-title">Quick Links</h5>
+          <ul class="footer-links">
+            <li><a href="{% url 'core:home' %}">Home</a></li>
+            <li><a href="{% url 'blood_bank:availability' %}">Check Blood Availability</a></li>
+            <li><a href="{% url 'blood_bank:request_blood' %}">Request Blood Unit</a></li>
+            <li><a href="{% url 'core:services' %}">Our Services</a></li>
+            <li><a href="{% url 'core:faq' %}">Frequently Asked Questions</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h5 class="footer-title">User Portal</h5>
+          <ul class="footer-links">
+            {% if user.is_authenticated %}
+              <li><a href="{% url 'accounts:dashboard' %}">My Dashboard</a></li>
+              <li><a href="{% url 'blood_bank:my_requests' %}">My Blood Requests</a></li>
+              <li><a href="{% url 'blood_bank:my_tokens' %}">My Collection Tokens</a></li>
+              <li><a href="{% url 'support:list' %}">Customer Care</a></li>
+              <li><a href="{% url 'accounts:profile' %}">My Profile</a></li>
+            {% else %}
+              <li><a href="{% url 'accounts:login' %}">User Login</a></li>
+              <li><a href="{% url 'accounts:register' %}">Create Account</a></li>
+              <li><a href="{% url 'accounts:login' %}">Administrator Login</a></li>
+            {% endif %}
+          </ul>
+        </div>
+
+        <div>
+          <h5 class="footer-title">Safety & Policies</h5>
+          <ul class="footer-links">
+            <li><a href="{% url 'core:disclaimer' %}">Medical & Regulatory Disclaimer</a></li>
+            <li><a href="{% url 'core:privacy' %}">Privacy Policy</a></li>
+            <li><a href="{% url 'core:about' %}">About the Prototype</a></li>
+            <li><a href="{% url 'support:create' %}">Submit Enquiry</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <div>
+          &copy; {% now "Y" %} {{ BRAND_NAME }}. Built with Django & Python for academic demonstration and blood banking workflows.
+        </div>
+        <div style="display: flex; gap: 15px;">
+          <a href="{% url 'core:disclaimer' %}" style="color: #94A3B8;">Regulatory Disclaimer</a>
+          <a href="{% url 'core:privacy' %}" style="color: #94A3B8;">Privacy Policy</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script src="{% static 'js/main.js' %}"></script>
+  {% block extra_js %}{% endblock %}
+</body>
+</html>

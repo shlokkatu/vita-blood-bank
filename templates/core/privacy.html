@@ -1,0 +1,43 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="container" style="padding-top: 2.5rem; padding-bottom: 3.5rem;">
+  <div style="max-width: 800px; margin: 0 auto; background-color: #FFFFFF; border: 1px solid var(--border-color); border-radius: var(--radius-lg); padding: 2.5rem; box-shadow: var(--shadow-sm); line-height: 1.7;">
+    <h1 style="font-size: 2.2rem; font-weight: 900; color: var(--text-dark); margin-bottom: 1.25rem;">
+      Privacy Policy
+    </h1>
+    <p style="color: var(--text-muted); font-size: 0.95rem; margin-bottom: 1.5rem;">
+      Last Updated: {% now "F j, Y" %}
+    </p>
+
+    <h3 style="color: var(--primary-red); font-size: 1.2rem; font-weight: 700; margin-top: 1.5rem; margin-bottom: 0.5rem;">
+      1. Information We Collect
+    </h3>
+    <p style="font-size: 0.92rem; color: var(--text-muted);">
+      Vita Blood Bank collects only the minimum personal data necessary to facilitate blood reservation and communication: full name, contact mobile number, email address, city/location, patient name, and admission hospital name.
+    </p>
+
+    <h3 style="color: var(--primary-red); font-size: 1.2rem; font-weight: 700; margin-top: 1.5rem; margin-bottom: 0.5rem;">
+      2. No Online Storage of Sensitive Medical Records
+    </h3>
+    <p style="font-size: 0.92rem; color: var(--text-muted);">
+      To protect user confidentiality and prevent data leaks of sensitive health records, Vita Blood Bank does not require public users to upload confidential diagnostic scans or medical documents online. Original doctor's prescriptions are visually verified at the counter by authorized personnel.
+    </p>
+
+    <h3 style="color: var(--primary-red); font-size: 1.2rem; font-weight: 700; margin-top: 1.5rem; margin-bottom: 0.5rem;">
+      3. Data Isolation & Security
+    </h3>
+    <p style="font-size: 0.92rem; color: var(--text-muted);">
+      Users have access strictly to their own requests, tokens, and customer support communications. Passwords are cryptographic hashes stored using Django's PBKDF2 algorithm with SHA256. Private phone numbers and emails are never exposed to public visitors.
+    </p>
+
+    <h3 style="color: var(--primary-red); font-size: 1.2rem; font-weight: 700; margin-top: 1.5rem; margin-bottom: 0.5rem;">
+      4. SMS and Communications
+    </h3>
+    <p style="font-size: 0.92rem; color: var(--text-muted);">
+      Mobile numbers are utilized strictly for transmitting reservation reference tokens, collection deadlines, and emergency status notifications. We do not sell or transmit contact data to third-party marketing entities.
+    </p>
+  </div>
+</div>
+{% endblock %}

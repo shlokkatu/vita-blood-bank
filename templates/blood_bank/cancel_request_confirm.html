@@ -1,0 +1,37 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="container" style="padding: 3rem 1.25rem;">
+  <div class="form-card" style="max-width: 500px; text-align: center;">
+    <div style="font-size: 3rem; margin-bottom: 0.5rem; color: var(--color-danger);">&#9888;</div>
+    <h2 style="font-size: 1.8rem; font-weight: 800; color: var(--text-dark); margin-bottom: 0.5rem;">
+      Cancel Blood Request?
+    </h2>
+    <p style="color: var(--text-muted); font-size: 0.92rem; margin-bottom: 1.5rem;">
+      Are you sure you want to cancel request <strong>#{{ request_obj.reference }}</strong> for {{ request_obj.units_requested }} unit(s) of <strong>{{ request_obj.blood_group }}</strong>?
+    </p>
+
+    <div style="background-color: var(--color-warning-bg); border-radius: var(--radius-sm); padding: 1rem; text-align: left; font-size: 0.85rem; color: #78350F; margin-bottom: 1.5rem;">
+      <strong>Note:</strong> If this request was already approved, cancelling will immediately release the reserved units back to available stock for other hospital patients.
+    </div>
+
+    <form method="post">
+      {% csrf_token %}
+      <div class="form-group" style="text-align: left;">
+        <label class="form-label" for="cancel_reason">Reason for Cancellation (Optional)</label>
+        <input type="text" name="reason" id="cancel_reason" class="form-control" placeholder="e.g. Transfusion arranged elsewhere, patient discharged">
+      </div>
+
+      <div style="display: flex; gap: 1rem; margin-top: 1.5rem;">
+        <a href="{% url 'blood_bank:track_request' reference=request_obj.reference %}" class="btn btn-secondary" style="flex: 1;">
+          No, Go Back
+        </a>
+        <button type="submit" class="btn btn-danger" style="flex: 1;">
+          Yes, Cancel Request
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,106 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="container-fluid" style="padding: 2rem 1.5rem;">
+  <div style="max-width: 1200px; margin: 0 auto;">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; flex-wrap: wrap; gap: 1rem;">
+      <div>
+        <a href="{% url 'blood_bank:admin_dashboard' %}" style="font-size: 0.88rem; font-weight: 600;">&larr; Back to Admin Overview</a>
+        <h1 style="font-size: 2.2rem; font-weight: 800; color: var(--text-dark); margin-top: 0.25rem;">
+          Registered Users & Citizen Accounts
+        </h1>
+        <p style="color: var(--text-muted); font-size: 0.95rem;">
+          Directory of registered blood requesters and clinical administration staff.
+        </p>
+      </div>
+      <div style="font-size: 0.9rem; font-weight: 700; color: var(--text-muted);">
+        Total: {{ total_count }} user(s)
+      </div>
+    </div>
+
+    <!-- Search & Filter -->
+    <div style="background-color: #FFFFFF; border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 1.25rem; margin-bottom: 1.5rem;">
+      <form method="get" style="display: flex; gap: 1rem; align-items: center; flex-wrap: wrap;">
+        <input type="text" name="q" value="{{ search_query }}" class="form-control" placeholder="Search by username, full name, email, phone, city..." style="flex: 1; min-width: 250px;">
+        <select name="role" class="form-select" style="width: auto;" onchange="this.form.submit()">
+          <option value="">All Roles</option>
+          <option value="USER" {% if role_filter == 'USER' %}selected{% endif %}>Public Requesters</option>
+          <option value="ADMIN" {% if role_filter == 'ADMIN' %}selected{% endif %}>Staff Administrators</option>
+        </select>
+        <button type="submit" class="btn btn-primary btn-sm">Filter</button>
+        {% if search_query or role_filter %}
+          <a href="{% url 'accounts:admin_users' %}" class="btn btn-secondary btn-sm">Reset</a>
+        {% endif %}
+      </form>
+    </div>
+
+    <!-- Users Table -->
+    <div class="table-card">
+      <div class="table-responsive">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Username</th>
+              <th>Full Name</th>
+              <th>Email</th>
+              <th>Mobile</th>
+              <th>City / Location</th>
+              <th>Role</th>
+              <th>Status</th>
+              <th>Joined Date</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for u in users_page %}
+              <tr>
+                <td style="font-weight: 700;">@{{ u.username }}</td>
+                <td>{{ u.full_name|default:"-" }}</td>
+                <td>{{ u.email }}</td>
+                <td style="font-family: var(--font-mono);">{{ u.phone_number }}</td>
+                <td>{{ u.city|default:"-" }}</td>
+                <td>
+                  {% if u.role == 'ADMIN' %}
+                    <span class="badge badge-primary">Administrator</span>
+                  {% else %}
+                    <span class="badge badge-secondary">Public Requester</span>
+                  {% endif %}
+                </td>
+                <td>
+                  {% if u.is_active %}
+                    <span class="badge badge-success">Active</span>
+                  {% else %}
+                    <span class="badge badge-danger">Disabled</span>
+                  {% endif %}
+                </td>
+                <td style="font-size: 0.82rem; color: var(--text-muted);">{{ u.date_joined|date:"M d, Y" }}</td>
+              </tr>
+            {% empty %}
+              <tr>
+                <td colspan="8" style="text-align: center; color: var(--text-muted); padding: 3rem;">
+                  No user accounts found matching your query.
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Pagination -->
+      {% if users_page.has_other_pages %}
+        <div style="padding: 1.25rem; display: flex; justify-content: center; gap: 8px; border-top: 1px solid var(--border-color);">
+          {% if users_page.has_previous %}
+            <a href="?page={{ users_page.previous_page_number }}{% if search_query %}&q={{ search_query }}{% endif %}{% if role_filter %}&role={{ role_filter }}{% endif %}" class="btn btn-secondary btn-sm">&laquo; Previous</a>
+          {% endif %}
+          <span style="font-size: 0.88rem; display: flex; align-items: center; padding: 0 10px; color: var(--text-muted);">
+            Page {{ users_page.number }} of {{ users_page.paginator.num_pages }}
+          </span>
+          {% if users_page.has_next %}
+            <a href="?page={{ users_page.next_page_number }}{% if search_query %}&q={{ search_query }}{% endif %}{% if role_filter %}&role={{ role_filter }}{% endif %}" class="btn btn-secondary btn-sm">Next &raquo;</a>
+          {% endif %}
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

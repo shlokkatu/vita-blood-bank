@@ -1,0 +1,170 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="container" style="padding-top: 2.5rem; padding-bottom: 3.5rem;">
+  <div style="max-width: 900px; margin: 0 auto;">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; flex-wrap: wrap; gap: 1rem;">
+      <div>
+        <a href="{% url 'blood_bank:my_requests' %}" style="font-size: 0.88rem; font-weight: 600;">&larr; Back to My Requests</a>
+        <h1 style="font-size: 2.2rem; font-weight: 900; color: var(--text-dark); margin-top: 0.25rem;">
+          Track Request: <span style="font-family: var(--font-mono); color: var(--primary-red);">#{{ request_obj.reference }}</span>
+        </h1>
+      </div>
+      <div>
+        <span class="badge {{ request_obj.status_badge_class }}" style="font-size: 0.95rem; padding: 0.5rem 1rem;">
+          {{ request_obj.get_status_display }}
+        </span>
+      </div>
+    </div>
+
+    <!-- Visual Tracking Timeline -->
+    <div class="timeline-container">
+      <div class="timeline">
+        <!-- 1. Submitted -->
+        <div class="timeline-step {% if request_obj.status in 'PENDING,UNDER_REVIEW,ACCEPTED_RESERVED,CHECKED_IN,ISSUED' %}completed{% endif %}">
+          <div class="timeline-node">&#10003;</div>
+          <div class="timeline-title">Submitted</div>
+          <div class="timeline-desc">{{ request_obj.created_at|date:"M d, H:i" }}</div>
+        </div>
+
+        <!-- 2. Clinical Review -->
+        <div class="timeline-step {% if request_obj.status in 'UNDER_REVIEW,ACCEPTED_RESERVED,CHECKED_IN,ISSUED' %}completed{% elif request_obj.status == 'PENDING' %}active{% endif %}">
+          <div class="timeline-node">2</div>
+          <div class="timeline-title">Clinical Review</div>
+          <div class="timeline-desc">Staff stock check</div>
+        </div>
+
+        <!-- 3. Accepted & Reserved -->
+        <div class="timeline-step {% if request_obj.status in 'ACCEPTED_RESERVED,CHECKED_IN,ISSUED' %}completed{% elif request_obj.status == 'UNDER_REVIEW' %}active{% endif %}">
+          <div class="timeline-node">{% if request_obj.status in 'ACCEPTED_RESERVED,CHECKED_IN,ISSUED' %}&#10003;{% else %}3{% endif %}</div>
+          <div class="timeline-title">Accepted & Reserved</div>
+          <div class="timeline-desc">Token generated</div>
+        </div>
+
+        <!-- 4. Counter Check-In -->
+        <div class="timeline-step {% if request_obj.status in 'CHECKED_IN,ISSUED' %}completed{% elif request_obj.status == 'ACCEPTED_RESERVED' %}active{% endif %}">
+          <div class="timeline-node">{% if request_obj.status in 'CHECKED_IN,ISSUED' %}&#10003;{% else %}4{% endif %}</div>
+          <div class="timeline-title">Counter Check-In</div>
+          <div class="timeline-desc">Prescription verified</div>
+        </div>
+
+        <!-- 5. Blood Issued -->
+        <div class="timeline-step {% if request_obj.status == 'ISSUED' %}completed{% elif request_obj.status == 'CHECKED_IN' %}active{% endif %}">
+          <div class="timeline-node">{% if request_obj.status == 'ISSUED' %}&#10003;{% else %}5{% endif %}</div>
+          <div class="timeline-title">Blood Issued</div>
+          <div class="timeline-desc">Units collected</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Active Token Display Card (If Approved) -->
+    {% if reservation and reservation.status in 'ACTIVE,CHECKED_IN' %}
+      <div class="token-card">
+        <span class="token-badge badge-success">Collection Pass Issued</span>
+        <div style="font-size: 0.9rem; color: var(--text-muted); margin-top: 0.5rem;">
+          Present this unique token at the blood bank collection desk:
+        </div>
+
+        <div class="token-value">{{ reservation.token }}</div>
+
+        <div style="display: flex; justify-content: center; gap: 1rem; align-items: center; flex-wrap: wrap;">
+          <button type="button" class="btn btn-outline-primary btn-copy-token" data-token="{{ reservation.token }}">
+            &#128203; Copy Token
+          </button>
+          <span style="font-size: 0.88rem; color: var(--text-muted);">
+            Collection Deadline: <strong style="color: var(--color-danger);">{{ reservation.expires_at|date:"D, M d, Y - h:i A" }}</strong>
+          </span>
+        </div>
+
+        <div style="margin-top: 1.5rem; background-color: #FFFFFF; border-radius: var(--radius-sm); padding: 1rem; font-size: 0.82rem; color: var(--text-muted); text-align: left; border: 1px solid var(--border-color);">
+          <strong>Checklist for Collection Visit:</strong>
+          <ul style="margin-left: 1.25rem; margin-top: 4px; line-height: 1.5;">
+            <li>Bring the original signed doctor's prescription for blood transfusion.</li>
+            <li>Bring valid government photo ID of the attendant and patient.</li>
+            <li>Cold box / thermocol container will be provided for safe transport to hospital.</li>
+          </ul>
+        </div>
+      </div>
+    {% endif %}
+
+    <!-- Rejection Notice (If Rejected) -->
+    {% if request_obj.status == 'REJECTED' %}
+      <div style="background-color: var(--color-danger-bg); border-left: 5px solid var(--color-danger); border-radius: var(--radius-md); padding: 1.5rem; margin-bottom: 2rem;">
+        <h3 style="color: #991B1B; font-size: 1.15rem; font-weight: 800;">Request Not Approved</h3>
+        <p style="font-size: 0.92rem; color: #7F1D1D; margin-top: 0.25rem;">
+          {{ request_obj.rejection_reason|default:"Unable to approve due to insufficient cold-storage stock or clinical safety criteria." }}
+        </p>
+        <div style="margin-top: 1rem;">
+          <a href="{% url 'support:create' %}?req_ref={{ request_obj.reference }}" class="btn btn-secondary btn-sm">
+            Contact Customer Care Regarding This &rarr;
+          </a>
+        </div>
+      </div>
+    {% endif %}
+
+    <!-- Request Details Card -->
+    <div style="background-color: #FFFFFF; border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 2rem; box-shadow: var(--shadow-sm); margin-bottom: 2rem;">
+      <h3 style="font-size: 1.25rem; font-weight: 800; color: var(--text-dark); margin-bottom: 1.25rem; border-bottom: 1px solid var(--border-color); padding-bottom: 0.75rem;">
+        Request Summary Details
+      </h3>
+
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1.5rem;">
+        <div>
+          <div style="font-size: 0.75rem; text-transform: uppercase; font-weight: 700; color: var(--text-muted);">Patient Name</div>
+          <div style="font-size: 1rem; font-weight: 700; color: var(--text-dark);">{{ request_obj.patient_name }}</div>
+          <div style="font-size: 0.8rem; color: var(--text-muted);">Relation: {{ request_obj.get_relationship_to_patient_display }}</div>
+        </div>
+
+        <div>
+          <div style="font-size: 0.75rem; text-transform: uppercase; font-weight: 700; color: var(--text-muted);">Required Blood Group</div>
+          <div style="font-size: 1.2rem; font-weight: 900; color: var(--primary-red);">
+            {{ request_obj.blood_group }} ({{ request_obj.units_requested }} Units)
+          </div>
+        </div>
+
+        <div>
+          <div style="font-size: 0.75rem; text-transform: uppercase; font-weight: 700; color: var(--text-muted);">Hospital Facility</div>
+          <div style="font-size: 1rem; font-weight: 700; color: var(--text-dark);">{{ request_obj.hospital_name }}</div>
+          <div style="font-size: 0.8rem; color: var(--text-muted);">City: {{ request_obj.city_location }}</div>
+        </div>
+
+        <div>
+          <div style="font-size: 0.75rem; text-transform: uppercase; font-weight: 700; color: var(--text-muted);">Urgency Priority</div>
+          <div style="margin-top: 4px;">
+            {% if request_obj.urgency == 'CRITICAL' %}
+              <span class="badge badge-danger">Emergency / Critical</span>
+            {% elif request_obj.urgency == 'URGENT' %}
+              <span class="badge badge-warning">Urgent (12 Hours)</span>
+            {% else %}
+              <span class="badge badge-secondary">Routine</span>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+
+      {% if request_obj.message %}
+        <div style="margin-top: 1.5rem; background-color: var(--bg-subtle); padding: 1rem; border-radius: var(--radius-sm);">
+          <div style="font-size: 0.75rem; text-transform: uppercase; font-weight: 700; color: var(--text-muted);">Medical Remarks</div>
+          <div style="font-size: 0.9rem; color: var(--text-dark); margin-top: 2px;">{{ request_obj.message }}</div>
+        </div>
+      {% endif %}
+
+      {% if request_obj.admin_notes %}
+        <div style="margin-top: 1rem; background-color: var(--color-info-bg); padding: 1rem; border-radius: var(--radius-sm); border-left: 4px solid var(--color-info);">
+          <div style="font-size: 0.75rem; text-transform: uppercase; font-weight: 700; color: #075985;">Blood Bank Staff Notes</div>
+          <div style="font-size: 0.9rem; color: #0C4A6E; margin-top: 2px;">{{ request_obj.admin_notes }}</div>
+        </div>
+      {% endif %}
+
+      {% if request_obj.status in 'PENDING,UNDER_REVIEW,ACCEPTED_RESERVED' %}
+        <div style="margin-top: 2rem; border-top: 1px solid var(--border-color); padding-top: 1rem; display: flex; justify-content: flex-end;">
+          <a href="{% url 'blood_bank:cancel_request' reference=request_obj.reference %}" class="btn btn-secondary btn-sm" style="color: var(--color-danger);">
+            Cancel This Request
+          </a>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

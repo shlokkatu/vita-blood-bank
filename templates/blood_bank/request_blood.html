@@ -1,0 +1,159 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="container" style="padding-top: 2.5rem; padding-bottom: 3.5rem;">
+  <div class="form-card" style="max-width: 800px;">
+    <div style="text-align: center; margin-bottom: 2rem;">
+      <span class="badge badge-primary">Online Reservation Application</span>
+      <h1 style="font-size: 2.2rem; font-weight: 800; color: var(--text-dark); margin-top: 0.5rem;">
+        Request Blood Unit
+      </h1>
+      <p style="color: var(--text-muted); font-size: 0.95rem; margin-top: 0.25rem;">
+        Submit patient and hospital details. Upon approval, a unique collection token will be generated.
+      </p>
+    </div>
+
+    <!-- Medical & Verification Notice -->
+    <div style="background-color: var(--light-red); border-left: 4px solid var(--primary-red); padding: 1.25rem; border-radius: var(--radius-sm); margin-bottom: 1.75rem;">
+      <strong style="color: var(--dark-red); font-size: 0.95rem;">Mandatory Collection Requirement:</strong>
+      <p style="font-size: 0.86rem; color: var(--text-dark); margin-top: 0.25rem; line-height: 1.5;">
+        You will be required to present the <strong>original physical doctor's prescription</strong> and a valid government photo ID when collecting blood at the counter. To safeguard patient privacy, no sensitive medical records are uploaded online.
+      </p>
+    </div>
+
+    <form method="post" novalidate>
+      {% csrf_token %}
+
+      <!-- Section: Requester Information -->
+      <h3 style="font-size: 1.1rem; font-weight: 700; color: var(--text-dark); border-bottom: 1px solid var(--border-color); padding-bottom: 0.5rem; margin-bottom: 1.25rem;">
+        1. Requester Contact Information
+      </h3>
+
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+        <div class="form-group">
+          <label class="form-label" for="{{ form.requester_name.id_for_label }}">Requester Name *</label>
+          {{ form.requester_name }}
+          {% if form.requester_name.errors %}
+            <div class="form-error">{{ form.requester_name.errors.0 }}</div>
+          {% endif %}
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="{{ form.contact_number.id_for_label }}">Mobile Number for Token Delivery *</label>
+          {{ form.contact_number }}
+          {% if form.contact_number.errors %}
+            <div class="form-error">{{ form.contact_number.errors.0 }}</div>
+          {% endif %}
+        </div>
+      </div>
+
+      <!-- Section: Patient & Clinical Information -->
+      <h3 style="font-size: 1.1rem; font-weight: 700; color: var(--text-dark); border-bottom: 1px solid var(--border-color); padding-bottom: 0.5rem; margin-bottom: 1.25rem; margin-top: 1.5rem;">
+        2. Patient & Transfusion Details
+      </h3>
+
+      <div style="display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 1rem;">
+        <div class="form-group">
+          <label class="form-label" for="{{ form.patient_name.id_for_label }}">Admitted Patient Name *</label>
+          {{ form.patient_name }}
+          {% if form.patient_name.errors %}
+            <div class="form-error">{{ form.patient_name.errors.0 }}</div>
+          {% endif %}
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="{{ form.relationship_to_patient.id_for_label }}">Relationship to Patient *</label>
+          {{ form.relationship_to_patient }}
+          {% if form.relationship_to_patient.errors %}
+            <div class="form-error">{{ form.relationship_to_patient.errors.0 }}</div>
+          {% endif %}
+        </div>
+      </div>
+
+      <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1rem;">
+        <div class="form-group">
+          <label class="form-label" for="{{ form.blood_group.id_for_label }}">Required Blood Group *</label>
+          {{ form.blood_group }}
+          {% if form.blood_group.errors %}
+            <div class="form-error">{{ form.blood_group.errors.0 }}</div>
+          {% endif %}
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="{{ form.units_requested.id_for_label }}">Required Units (1-10) *</label>
+          {{ form.units_requested }}
+          {% if form.units_requested.errors %}
+            <div class="form-error">{{ form.units_requested.errors.0 }}</div>
+          {% endif %}
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="{{ form.urgency.id_for_label }}">Urgency Level *</label>
+          {{ form.urgency }}
+          {% if form.urgency.errors %}
+            <div class="form-error">{{ form.urgency.errors.0 }}</div>
+          {% endif %}
+        </div>
+      </div>
+
+      <!-- Section: Hospital Location -->
+      <h3 style="font-size: 1.1rem; font-weight: 700; color: var(--text-dark); border-bottom: 1px solid var(--border-color); padding-bottom: 0.5rem; margin-bottom: 1.25rem; margin-top: 1.5rem;">
+        3. Hospital Admission Details
+      </h3>
+
+      <div style="display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 1rem;">
+        <div class="form-group">
+          <label class="form-label" for="{{ form.hospital_name.id_for_label }}">Hospital / Clinic Name & Ward *</label>
+          {{ form.hospital_name }}
+          {% if form.hospital_name.errors %}
+            <div class="form-error">{{ form.hospital_name.errors.0 }}</div>
+          {% endif %}
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="{{ form.city_location.id_for_label }}">City / District *</label>
+          {{ form.city_location }}
+          {% if form.city_location.errors %}
+            <div class="form-error">{{ form.city_location.errors.0 }}</div>
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="{{ form.message.id_for_label }}">Additional Medical Notes (Optional)</label>
+        {{ form.message }}
+        {% if form.message.errors %}
+          <div class="form-error">{{ form.message.errors.0 }}</div>
+        {% endif %}
+      </div>
+
+      <!-- Prescription Verification Acknowledgment -->
+      <div style="background-color: var(--bg-subtle); border: 1px solid var(--border-color); border-radius: var(--radius-sm); padding: 1.25rem; margin: 1.5rem 0;">
+        <div class="form-check">
+          {{ form.prescription_acknowledged }}
+          <label for="{{ form.prescription_acknowledged.id_for_label }}" style="font-size: 0.9rem; font-weight: 600; cursor: pointer; color: var(--text-dark);">
+            I understand and acknowledge that an original signed doctor's prescription must be physically presented at the blood bank counter for verification before any blood units can be issued.
+          </label>
+        </div>
+        {% if form.prescription_acknowledged.errors %}
+          <div class="form-error" style="margin-left: 28px;">{{ form.prescription_acknowledged.errors.0 }}</div>
+        {% endif %}
+      </div>
+
+      {% if form.non_field_errors %}
+        <div class="alert alert-error">
+          {{ form.non_field_errors.0 }}
+        </div>
+      {% endif %}
+
+      <div style="margin-top: 2rem; display: flex; gap: 1rem;">
+        <a href="{% url 'accounts:dashboard' %}" class="btn btn-secondary btn-lg" style="flex: 1;">Cancel</a>
+        <button type="submit" class="btn btn-primary btn-lg" style="flex: 2;">
+          Submit Blood Request &rarr;
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

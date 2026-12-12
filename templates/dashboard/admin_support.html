@@ -1,0 +1,112 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="container-fluid" style="padding: 2rem 1.5rem;">
+  <div style="max-width: 1200px; margin: 0 auto;">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; flex-wrap: wrap; gap: 1rem;">
+      <div>
+        <a href="{% url 'blood_bank:admin_dashboard' %}" style="font-size: 0.88rem; font-weight: 600;">&larr; Back to Admin Overview</a>
+        <h1 style="font-size: 2.2rem; font-weight: 800; color: var(--text-dark); margin-top: 0.25rem;">
+          Customer Care Management
+        </h1>
+        <p style="color: var(--text-muted); font-size: 0.95rem;">
+          Review and resolve enquiries, token verification questions, and support tickets from citizens.
+        </p>
+      </div>
+    </div>
+
+    <!-- Search & Filter -->
+    <div style="background-color: #FFFFFF; border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 1.25rem; margin-bottom: 1.5rem;">
+      <form method="get" style="display: flex; gap: 1rem; align-items: center; flex-wrap: wrap;">
+        <input type="text" name="q" value="{{ search_query }}" class="form-control" placeholder="Search by ticket ID, subject, username, message..." style="flex: 1; min-width: 250px;">
+        
+        <select name="status" class="form-select" style="width: auto;" onchange="this.form.submit()">
+          <option value="">All Statuses</option>
+          {% for st_code, st_label in statuses %}
+            <option value="{{ st_code }}" {% if status_filter == st_code %}selected{% endif %}>{{ st_label }}</option>
+          {% endfor %}
+        </select>
+
+        <select name="category" class="form-select" style="width: auto;" onchange="this.form.submit()">
+          <option value="">All Categories</option>
+          {% for cat_code, cat_label in categories %}
+            <option value="{{ cat_code }}" {% if category_filter == cat_code %}selected{% endif %}>{{ cat_label }}</option>
+          {% endfor %}
+        </select>
+
+        <button type="submit" class="btn btn-primary btn-sm">Filter</button>
+        {% if search_query or status_filter or category_filter %}
+          <a href="{% url 'support:admin_tickets' %}" class="btn btn-secondary btn-sm">Reset</a>
+        {% endif %}
+      </form>
+    </div>
+
+    <!-- Tickets Table -->
+    <div class="table-card">
+      <div class="table-responsive">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Ticket ID</th>
+              <th>User</th>
+              <th>Subject</th>
+              <th>Category</th>
+              <th>Related Ref</th>
+              <th>Status</th>
+              <th>Created</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for ticket in tickets %}
+              <tr>
+                <td style="font-family: var(--font-mono); font-weight: 700;">
+                  <a href="{% url 'support:ticket_detail' ticket_id=ticket.ticket_id %}">
+                    {{ ticket.ticket_id }}
+                  </a>
+                </td>
+                <td>
+                  <strong>{{ ticket.user.full_name|default:ticket.user.username }}</strong>
+                  <div style="font-size: 0.78rem; color: var(--text-muted);">{{ ticket.user.email }}</div>
+                </td>
+                <td style="font-weight: 600;">{{ ticket.subject|truncatechars:35 }}</td>
+                <td><span class="badge badge-secondary">{{ ticket.get_category_display }}</span></td>
+                <td>{{ ticket.related_request_ref|default:"-" }}</td>
+                <td><span class="badge {{ ticket.status_badge_class }}">{{ ticket.get_status_display }}</span></td>
+                <td style="font-size: 0.82rem; color: var(--text-muted);">{{ ticket.created_at|date:"M d, H:i" }}</td>
+                <td>
+                  <a href="{% url 'support:ticket_detail' ticket_id=ticket.ticket_id %}" class="btn btn-primary btn-sm">
+                    Respond &rarr;
+                  </a>
+                </td>
+              </tr>
+            {% empty %}
+              <tr>
+                <td colspan="8" style="text-align: center; color: var(--text-muted); padding: 3rem;">
+                  No customer care tickets found.
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Pagination -->
+      {% if tickets.has_other_pages %}
+        <div style="padding: 1.25rem; display: flex; justify-content: center; gap: 8px; border-top: 1px solid var(--border-color);">
+          {% if tickets.has_previous %}
+            <a href="?page={{ tickets.previous_page_number }}{% if search_query %}&q={{ search_query }}{% endif %}{% if status_filter %}&status={{ status_filter }}{% endif %}{% if category_filter %}&category={{ category_filter }}{% endif %}" class="btn btn-secondary btn-sm">&laquo; Previous</a>
+          {% endif %}
+          <span style="font-size: 0.88rem; display: flex; align-items: center; padding: 0 10px; color: var(--text-muted);">
+            Page {{ tickets.number }} of {{ tickets.paginator.num_pages }}
+          </span>
+          {% if tickets.has_next %}
+            <a href="?page={{ tickets.next_page_number }}{% if search_query %}&q={{ search_query }}{% endif %}{% if status_filter %}&status={{ status_filter }}{% endif %}{% if category_filter %}&category={{ category_filter }}{% endif %}" class="btn btn-secondary btn-sm">Next &raquo;</a>
+          {% endif %}
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

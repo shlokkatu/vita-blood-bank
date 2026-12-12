@@ -1,0 +1,126 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="container-fluid" style="padding: 2rem 1.5rem;">
+  <div style="max-width: 1200px; margin: 0 auto;">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; flex-wrap: wrap; gap: 1rem;">
+      <div>
+        <a href="{% url 'blood_bank:admin_dashboard' %}" style="font-size: 0.88rem; font-weight: 600;">&larr; Back to Admin Overview</a>
+        <h1 style="font-size: 2.2rem; font-weight: 800; color: var(--text-dark); margin-top: 0.25rem;">
+          Token Reservations Management
+        </h1>
+        <p style="color: var(--text-muted); font-size: 0.95rem;">
+          Track unexpired collection tokens, check-ins, and released reservations.
+        </p>
+      </div>
+      <div>
+        <a href="{% url 'blood_bank:admin_verify_token' %}" class="btn btn-primary">
+          &#128272; Open Token Verification Counter &rarr;
+        </a>
+      </div>
+    </div>
+
+    <!-- Filter Bar -->
+    <div style="background-color: #FFFFFF; border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 1rem 1.25rem; margin-bottom: 1.5rem; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem;">
+      <form method="get" style="display: flex; gap: 0.75rem; align-items: center;">
+        <label style="font-size: 0.85rem; font-weight: 700; color: var(--text-muted);">Status:</label>
+        <select name="status" class="form-select" style="width: auto; padding: 0.4rem 0.85rem;" onchange="this.form.submit()">
+          <option value="">All Reservation Statuses</option>
+          {% for st_code, st_label in statuses %}
+            <option value="{{ st_code }}" {% if status_filter == st_code %}selected{% endif %}>{{ st_label }}</option>
+          {% endfor %}
+        </select>
+        {% if status_filter %}
+          <a href="{% url 'blood_bank:admin_reservations' %}" class="btn btn-secondary btn-sm">Clear</a>
+        {% endif %}
+      </form>
+    </div>
+
+    <!-- Reservations Table -->
+    <div class="table-card">
+      <div class="table-responsive">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Collection Token</th>
+              <th>Request Ref</th>
+              <th>Patient</th>
+              <th>Group</th>
+              <th>Units Reserved</th>
+              <th>Status</th>
+              <th>Created At</th>
+              <th>Collection Deadline</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for res in reservations_page %}
+              <tr>
+                <td style="font-family: var(--font-mono); font-weight: 800; color: var(--primary-red); font-size: 1rem;">
+                  {{ res.token }}
+                </td>
+                <td>
+                  <a href="{% url 'blood_bank:admin_request_detail' reference=res.request.reference %}">
+                    {{ res.request.reference }}
+                  </a>
+                </td>
+                <td>{{ res.request.patient_name }}</td>
+                <td><strong style="color: var(--primary-red);">{{ res.request.blood_group }}</strong></td>
+                <td>{{ res.units_reserved }} U</td>
+                <td>
+                  {% if res.status == 'ACTIVE' %}
+                    <span class="badge badge-success">Active & Reserved</span>
+                  {% elif res.status == 'CHECKED_IN' %}
+                    <span class="badge badge-primary">Checked In</span>
+                  {% elif res.status == 'CONSUMED_ISSUED' %}
+                    <span class="badge badge-info">Issued & Consumed</span>
+                  {% elif res.status == 'EXPIRED' %}
+                    <span class="badge badge-dark">Expired</span>
+                  {% else %}
+                    <span class="badge badge-secondary">{{ res.get_status_display }}</span>
+                  {% endif %}
+                </td>
+                <td style="font-size: 0.8rem; color: var(--text-muted);">{{ res.created_at|date:"M d, H:i" }}</td>
+                <td style="font-size: 0.8rem; color: {% if res.status == 'ACTIVE' %}var(--color-danger){% else %}var(--text-muted){% endif %}; font-weight: 600;">
+                  {{ res.expires_at|date:"M d, H:i" }}
+                </td>
+                <td>
+                  {% if res.status in 'ACTIVE,CHECKED_IN' %}
+                    <a href="{% url 'blood_bank:admin_verify_token' %}?token={{ res.token }}" class="btn btn-outline-primary btn-sm">
+                      Verify &rarr;
+                    </a>
+                  {% else %}
+                    <span style="color: var(--text-light); font-size: 0.8rem;">Completed</span>
+                  {% endif %}
+                </td>
+              </tr>
+            {% empty %}
+              <tr>
+                <td colspan="9" style="text-align: center; color: var(--text-muted); padding: 3rem;">
+                  No reservations found matching criteria.
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Pagination -->
+      {% if reservations_page.has_other_pages %}
+        <div style="padding: 1.25rem; display: flex; justify-content: center; gap: 8px; border-top: 1px solid var(--border-color);">
+          {% if reservations_page.has_previous %}
+            <a href="?page={{ reservations_page.previous_page_number }}{% if status_filter %}&status={{ status_filter }}{% endif %}" class="btn btn-secondary btn-sm">&laquo; Previous</a>
+          {% endif %}
+          <span style="font-size: 0.88rem; display: flex; align-items: center; padding: 0 10px; color: var(--text-muted);">
+            Page {{ reservations_page.number }} of {{ reservations_page.paginator.num_pages }}
+          </span>
+          {% if reservations_page.has_next %}
+            <a href="?page={{ reservations_page.next_page_number }}{% if status_filter %}&status={{ status_filter }}{% endif %}" class="btn btn-secondary btn-sm">Next &raquo;</a>
+          {% endif %}
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,46 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="container" style="padding-top: 2.5rem; padding-bottom: 3.5rem;">
+  <div style="max-width: 800px; margin: 0 auto;">
+    <div style="text-align: center; margin-bottom: 2.5rem;">
+      <span class="badge badge-primary">About Vita Blood Bank</span>
+      <h1 style="font-size: 2.5rem; font-weight: 900; color: var(--text-dark); margin-top: 0.5rem; letter-spacing: -0.5px;">
+        Empowering Blood Banking Through Digital Transparency
+      </h1>
+      <p style="color: var(--text-muted); font-size: 1.1rem; margin-top: 0.5rem;">
+        "Every Drop Counts, Every Life Matters."
+      </p>
+    </div>
+
+    <div style="background-color: #FFFFFF; border: 1px solid var(--border-color); border-radius: var(--radius-lg); padding: 2.5rem; box-shadow: var(--shadow-sm); line-height: 1.7; font-size: 0.98rem; color: var(--text-dark);">
+      <h3 style="color: var(--primary-red); font-size: 1.4rem; font-weight: 800; margin-bottom: 0.75rem;">1. Project Motivation</h3>
+      <p style="margin-bottom: 1.5rem;">
+        In emergency clinical scenarios, patients and attendants frequently face agonizing delays searching from hospital to hospital attempting to locate compatible blood units. Lack of real-time inventory visibility leads to black-marketing, panic, and unnecessary loss of critical treatment time. Vita Blood Bank was engineered to bridge this information gap through an auditable, transparent web application.
+      </p>
+
+      <h3 style="color: var(--primary-red); font-size: 1.4rem; font-weight: 800; margin-bottom: 0.75rem;">2. Core Objectives</h3>
+      <ul style="margin-left: 1.5rem; margin-bottom: 1.5rem; color: var(--text-muted);">
+        <li>Provide public visibility into all 8 blood groups (A+, A-, B+, B-, AB+, AB-, O+, O-).</li>
+        <li>Implement mathematically accurate inventory math (Available = Physical - Active Reserved).</li>
+        <li>Provide cryptographic token generation to safeguard against impersonation and double-issuance.</li>
+        <li>Maintain complete database audit trails for all stock modifications.</li>
+        <li>Offer integrated customer care ticket tracking and in-app notifications.</li>
+      </ul>
+
+      <h3 style="color: var(--primary-red); font-size: 1.4rem; font-weight: 800; margin-bottom: 0.75rem;">3. Technical Architecture</h3>
+      <p style="margin-bottom: 1.5rem;">
+        Vita Blood Bank is built on a clean Python Django architecture using Django's secure authentication, Model-View-Template pattern, and atomic database transactions. In local Windows development, SQLite powers lightweight execution; in production on Render, PostgreSQL handles multi-user concurrency with row-level locking (<code>select_for_update</code>).
+      </p>
+
+      <div style="background-color: var(--light-red); border-left: 4px solid var(--primary-red); padding: 1.25rem; border-radius: var(--radius-sm); margin-top: 2rem;">
+        <h4 style="color: var(--dark-red); font-size: 1rem; font-weight: 800; margin-bottom: 0.25rem;">Academic Prototype Notice</h4>
+        <p style="font-size: 0.85rem; color: var(--text-dark); margin: 0;">
+          This platform is designed for engineering degree presentation and technical demonstration. In real-world deployment, operations must strictly interface with government-licensed blood transfusion centers and authorized pathologists.
+        </p>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

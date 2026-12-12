@@ -1,0 +1,156 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="container-fluid" style="padding: 2rem 1.5rem;">
+  <div style="max-width: 1200px; margin: 0 auto;">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; flex-wrap: wrap; gap: 1rem;">
+      <div>
+        <a href="{% url 'blood_bank:admin_dashboard' %}" style="font-size: 0.88rem; font-weight: 600;">&larr; Back to Admin Overview</a>
+        <h1 style="font-size: 2.2rem; font-weight: 800; color: var(--text-dark); margin-top: 0.25rem;">
+          Reports & Analytical Overview
+        </h1>
+        <p style="color: var(--text-muted); font-size: 0.95rem;">
+          Real-time aggregated metrics computed directly from database tables.
+        </p>
+      </div>
+      <div>
+        <button onclick="window.print()" class="btn btn-secondary btn-sm">
+          &#128424; Print Report
+        </button>
+      </div>
+    </div>
+
+    <!-- 4 High-Level Key Aggregate Cards -->
+    <div class="metrics-grid">
+      <div class="metric-card">
+        <div class="metric-header">
+          <span class="metric-label">Cold Storage Stock</span>
+          <div class="metric-icon">&#129656;</div>
+        </div>
+        <div class="metric-value">{{ total_physical }}</div>
+        <div class="metric-footer">Total physical units on hand</div>
+      </div>
+
+      <div class="metric-card">
+        <div class="metric-header">
+          <span class="metric-label">Active Reserved Units</span>
+          <div class="metric-icon" style="background-color: var(--color-warning-bg); color: var(--color-warning);">&#128274;</div>
+        </div>
+        <div class="metric-value" style="color: var(--color-warning);">{{ total_reserved }}</div>
+        <div class="metric-footer">Allocated to uncollected tokens</div>
+      </div>
+
+      <div class="metric-card">
+        <div class="metric-header">
+          <span class="metric-label">Net Available Stock</span>
+          <div class="metric-icon" style="background-color: var(--color-success-bg); color: var(--color-success);">&#10003;</div>
+        </div>
+        <div class="metric-value" style="color: var(--color-success);">{{ total_available }}</div>
+        <div class="metric-footer">Eligible for new patient requests</div>
+      </div>
+
+      <div class="metric-card">
+        <div class="metric-header">
+          <span class="metric-label">Cumulative Issued</span>
+          <div class="metric-icon" style="background-color: var(--light-red); color: var(--primary-red);">&#129514;</div>
+        </div>
+        <div class="metric-value" style="color: var(--primary-red);">{{ total_issued }}</div>
+        <div class="metric-footer">Physically dispensed to patients</div>
+      </div>
+    </div>
+
+    <!-- Group-wise Breakdown Table & Visual Bars -->
+    <div style="display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 2rem; margin-bottom: 2.5rem;">
+      <!-- Table Breakdown -->
+      <div class="table-card" style="margin-bottom: 0;">
+        <div class="table-header">
+          <h3 class="table-title">Blood Group Demand & Transfusion Ledger</h3>
+        </div>
+        <div class="table-responsive">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Blood Group</th>
+                <th>Total Requests</th>
+                <th>Units Issued</th>
+                <th>Physical Stock</th>
+                <th>Available</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for item in requests_by_group %}
+                <tr>
+                  <td><strong style="font-size: 1.15rem; color: var(--primary-red);">{{ item.group }}</strong></td>
+                  <td style="font-weight: 700;">{{ item.request_count }}</td>
+                  <td>{{ item.issued_units }} U</td>
+                  <td>
+                    {% for inv in inventories %}
+                      {% if inv.blood_group == item.group %}
+                        {{ inv.physical_units }} U
+                      {% endif %}
+                    {% endfor %}
+                  </td>
+                  <td>
+                    {% for inv in inventories %}
+                      {% if inv.blood_group == item.group %}
+                        <span style="font-weight: 800; color: var(--color-success);">{{ inv.available_units }} U</span>
+                      {% endif %}
+                    {% endfor %}
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Request Status Distribution Card -->
+      <div style="background-color: #FFFFFF; border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 1.5rem; box-shadow: var(--shadow-sm); display: flex; flex-direction: column;">
+        <h3 style="font-size: 1.15rem; font-weight: 800; color: var(--text-dark); margin-bottom: 1rem; border-bottom: 1px solid var(--border-color); padding-bottom: 0.5rem;">
+          Request Status Breakdown
+        </h3>
+
+        <div style="display: flex; flex-direction: column; gap: 0.85rem; flex: 1;">
+          <div style="display: flex; justify-content: space-between; align-items: center; font-size: 0.9rem;">
+            <span>Pending Review:</span>
+            <strong style="color: var(--color-warning);">{{ status_map.PENDING|default:0 }}</strong>
+          </div>
+          <div style="display: flex; justify-content: space-between; align-items: center; font-size: 0.9rem;">
+            <span>Under Clinical Review:</span>
+            <strong style="color: var(--color-info);">{{ status_map.UNDER_REVIEW|default:0 }}</strong>
+          </div>
+          <div style="display: flex; justify-content: space-between; align-items: center; font-size: 0.9rem;">
+            <span>Accepted & Reserved:</span>
+            <strong style="color: var(--color-success);">{{ status_map.ACCEPTED_RESERVED|default:0 }}</strong>
+          </div>
+          <div style="display: flex; justify-content: space-between; align-items: center; font-size: 0.9rem;">
+            <span>Counter Checked-In:</span>
+            <strong style="color: var(--primary-red);">{{ status_map.CHECKED_IN|default:0 }}</strong>
+          </div>
+          <div style="display: flex; justify-content: space-between; align-items: center; font-size: 0.9rem;">
+            <span>Blood Units Issued:</span>
+            <strong style="color: var(--color-success); font-weight: 900;">{{ status_map.ISSUED|default:0 }}</strong>
+          </div>
+          <div style="display: flex; justify-content: space-between; align-items: center; font-size: 0.9rem;">
+            <span>Rejected Requests:</span>
+            <strong style="color: var(--color-danger);">{{ status_map.REJECTED|default:0 }}</strong>
+          </div>
+          <div style="display: flex; justify-content: space-between; align-items: center; font-size: 0.9rem;">
+            <span>Cancelled by Requester/Admin:</span>
+            <strong style="color: var(--text-muted);">{{ status_map.CANCELLED|default:0 }}</strong>
+          </div>
+          <div style="display: flex; justify-content: space-between; align-items: center; font-size: 0.9rem;">
+            <span>Expired Reservations:</span>
+            <strong style="color: var(--text-dark);">{{ status_map.EXPIRED|default:0 }}</strong>
+          </div>
+        </div>
+
+        <div style="margin-top: 1.5rem; background-color: var(--bg-subtle); border-radius: var(--radius-sm); padding: 0.85rem; font-size: 0.8rem; color: var(--text-muted);">
+          All report data is compiled in real time directly from transactional SQL tables.
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

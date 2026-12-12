@@ -1,0 +1,242 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="dashboard-wrapper">
+  <!-- User Navigation Sidebar -->
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <div class="sidebar-user">Logged in as</div>
+      <div class="sidebar-username">{{ user.full_name|default:user.username }}</div>
+    </div>
+
+    <ul class="sidebar-menu">
+      <li class="sidebar-label">Main Navigation</li>
+      <li class="sidebar-item active">
+        <a href="{% url 'accounts:dashboard' %}"><span>&#128202;</span> 1. My Dashboard</a>
+      </li>
+      <li class="sidebar-item">
+        <a href="{% url 'blood_bank:availability' %}"><span>&#129656;</span> 2. Blood Availability</a>
+      </li>
+      <li class="sidebar-item">
+        <a href="{% url 'blood_bank:request_blood' %}"><span>&#10010;</span> 3. Request Blood</a>
+      </li>
+      <li class="sidebar-item">
+        <a href="{% url 'blood_bank:my_requests' %}"><span>&#128221;</span> 4. My Requests</a>
+      </li>
+      {% if recent_requests.first %}
+        <li class="sidebar-item">
+          <a href="{% url 'blood_bank:track_request' reference=recent_requests.first.reference %}"><span>&#128269;</span> 5. Track Request</a>
+        </li>
+      {% else %}
+        <li class="sidebar-item">
+          <a href="{% url 'blood_bank:my_requests' %}"><span>&#128269;</span> 5. Track Request</a>
+        </li>
+      {% endif %}
+      <li class="sidebar-item">
+        <a href="{% url 'blood_bank:my_tokens' %}"><span>&#128272;</span> 6. My Token</a>
+      </li>
+      <li class="sidebar-item">
+        <a href="{% url 'accounts:profile' %}"><span>&#128100;</span> 7. My Profile</a>
+      </li>
+      <li class="sidebar-item">
+        <a href="{% url 'notifications:list' %}"><span>&#128227;</span> 8. Notifications</a>
+      </li>
+
+      <li class="sidebar-label">Support & Info</li>
+      <li class="sidebar-item">
+        <a href="{% url 'core:services' %}"><span>&#9776;</span> 9. Our Services</a>
+      </li>
+      <li class="sidebar-item">
+        <a href="{% url 'support:list' %}"><span>&#128172;</span> 10. Customer Care</a>
+      </li>
+      <li class="sidebar-item">
+        <a href="{% url 'core:about' %}"><span>&#8505;</span> 11. About Us</a>
+      </li>
+      <li class="sidebar-item">
+        <a href="{% url 'core:faq' %}"><span>&#10067;</span> 12. Help and FAQ</a>
+      </li>
+      <li class="sidebar-item">
+        <a href="{% url 'core:privacy' %}"><span>&#128274;</span> 13. Privacy Policy</a>
+      </li>
+      <li class="sidebar-item" style="margin-top: 1rem;">
+        <a href="{% url 'accounts:logout' %}" style="color: var(--color-danger);"><span>&#128682;</span> 14. Logout</a>
+      </li>
+    </ul>
+  </aside>
+
+  <!-- User Dashboard Main Area -->
+  <main class="dashboard-main">
+    <div class="page-header">
+      <div>
+        <h1 class="page-title">
+          Welcome back, {{ user.full_name|default:user.username }}!
+        </h1>
+        <p class="page-subtitle">
+          Manage your blood reservations, track request approvals, and view collection tokens.
+        </p>
+      </div>
+      <div>
+        <a href="{% url 'blood_bank:request_blood' %}" class="btn btn-primary">
+          &#10010; New Blood Request
+        </a>
+      </div>
+    </div>
+
+    <!-- 6 Dashboard Summary Metric Cards -->
+    <div class="metrics-grid">
+      <div class="metric-card">
+        <div class="metric-header">
+          <span class="metric-label">Configured Groups</span>
+          <div class="metric-icon">&#128308;</div>
+        </div>
+        <div class="metric-value">{{ total_groups }}</div>
+        <div class="metric-footer">Total Blood Groups (All 8)</div>
+      </div>
+
+      <div class="metric-card">
+        <div class="metric-header">
+          <span class="metric-label">Available Groups</span>
+          <div class="metric-icon" style="background-color: var(--color-success-bg); color: var(--color-success);">&#10003;</div>
+        </div>
+        <div class="metric-value" style="color: var(--color-success);">{{ available_groups }}</div>
+        <div class="metric-footer">Groups with recorded stock</div>
+      </div>
+
+      <div class="metric-card">
+        <div class="metric-header">
+          <span class="metric-label">My Total Requests</span>
+          <div class="metric-icon">&#128221;</div>
+        </div>
+        <div class="metric-value">{{ my_total_requests }}</div>
+        <div class="metric-footer">Submitted from this account</div>
+      </div>
+
+      <div class="metric-card">
+        <div class="metric-header">
+          <span class="metric-label">Pending Review</span>
+          <div class="metric-icon" style="background-color: var(--color-warning-bg); color: var(--color-warning);">&#9203;</div>
+        </div>
+        <div class="metric-value" style="color: var(--color-warning);">{{ my_pending_requests }}</div>
+        <div class="metric-footer">Awaiting clinical approval</div>
+      </div>
+
+      <div class="metric-card">
+        <div class="metric-header">
+          <span class="metric-label">Accepted Reservations</span>
+          <div class="metric-icon" style="background-color: var(--color-info-bg); color: var(--color-info);">&#128077;</div>
+        </div>
+        <div class="metric-value" style="color: var(--color-info);">{{ my_accepted_reservations }}</div>
+        <div class="metric-footer">Stock actively reserved</div>
+      </div>
+
+      <div class="metric-card">
+        <div class="metric-header">
+          <span class="metric-label">Active Tokens</span>
+          <div class="metric-icon" style="background-color: var(--light-red); color: var(--primary-red);">&#128272;</div>
+        </div>
+        <div class="metric-value" style="color: var(--primary-red);">{{ active_tokens_count }}</div>
+        <div class="metric-footer">Ready for counter collection</div>
+      </div>
+    </div>
+
+    <!-- Active Token Banner (if any) -->
+    {% if active_reservations %}
+      <div style="background-color: #FFFFFF; border: 2px solid var(--primary-red); border-radius: var(--radius-lg); padding: 1.5rem; margin-bottom: 2rem; box-shadow: var(--shadow-md);">
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+          <div>
+            <span class="badge badge-success">Active Collection Pass</span>
+            <h3 style="font-size: 1.3rem; font-weight: 800; color: var(--text-dark); margin-top: 0.25rem;">
+              You have {{ active_reservations.count }} uncollected reservation token(s)
+            </h3>
+            <p style="font-size: 0.88rem; color: var(--text-muted); margin-top: 2px;">
+              Please present your token along with your original doctor's prescription at the counter.
+            </p>
+          </div>
+          <div>
+            <a href="{% url 'blood_bank:my_tokens' %}" class="btn btn-primary">
+              View My Token & Collection Instructions &rarr;
+            </a>
+          </div>
+        </div>
+      </div>
+    {% endif %}
+
+    <!-- Recent Requests & Notifications Grid -->
+    <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 1.5rem; margin-bottom: 2rem;">
+      <!-- Recent Requests Table -->
+      <div class="table-card" style="margin-bottom: 0;">
+        <div class="table-header">
+          <h3 class="table-title">My Recent Blood Requests</h3>
+          <a href="{% url 'blood_bank:my_requests' %}" style="font-size: 0.85rem; font-weight: 600;">View All &rarr;</a>
+        </div>
+        <div class="table-responsive">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Reference</th>
+                <th>Patient</th>
+                <th>Group</th>
+                <th>Units</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for req in recent_requests %}
+                <tr>
+                  <td>
+                    <a href="{% url 'blood_bank:track_request' reference=req.reference %}" style="font-weight: 700; font-family: var(--font-mono);">
+                      {{ req.reference }}
+                    </a>
+                  </td>
+                  <td>{{ req.patient_name }}</td>
+                  <td><span style="font-weight: 800; color: var(--primary-red);">{{ req.blood_group }}</span></td>
+                  <td>{{ req.units_requested }} U</td>
+                  <td><span class="badge {{ req.status_badge_class }}">{{ req.get_status_display }}</span></td>
+                  <td>
+                    <a href="{% url 'blood_bank:track_request' reference=req.reference %}" class="btn btn-secondary btn-sm">
+                      Track
+                    </a>
+                  </td>
+                </tr>
+              {% empty %}
+                <tr>
+                  <td colspan="6" style="text-align: center; color: var(--text-muted); padding: 2rem;">
+                    You have not submitted any blood requests yet.
+                    <div style="margin-top: 0.75rem;">
+                      <a href="{% url 'blood_bank:request_blood' %}" class="btn btn-primary btn-sm">&#10010; Submit Your First Request</a>
+                    </div>
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Recent In-App Notifications -->
+      <div style="background-color: #FFFFFF; border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 1.25rem; display: flex; flex-direction: column;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; border-bottom: 1px solid var(--border-color); padding-bottom: 0.75rem;">
+          <h3 style="font-size: 1.05rem; font-weight: 700; color: var(--text-dark);">Recent Alerts</h3>
+          <a href="{% url 'notifications:list' %}" style="font-size: 0.8rem; font-weight: 600;">View All &rarr;</a>
+        </div>
+
+        <div style="display: flex; flex-direction: column; gap: 0.75rem; flex: 1;">
+          {% for notif in recent_notifications %}
+            <div style="padding: 0.75rem; border-radius: var(--radius-sm); background-color: {% if not notif.is_read %}var(--light-red){% else %}var(--bg-subtle){% endif %}; font-size: 0.82rem;">
+              <div style="font-weight: 700; color: var(--text-dark);">{{ notif.title }}</div>
+              <div style="color: var(--text-muted); margin-top: 2px;">{{ notif.message|truncatewords:14 }}</div>
+              <div style="font-size: 0.7rem; color: var(--text-light); margin-top: 4px;">{{ notif.created_at|timesince }} ago</div>
+            </div>
+          {% empty %}
+            <div style="text-align: center; color: var(--text-muted); padding: 2rem 0; font-size: 0.85rem;">
+              No notifications yet.
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+{% endblock %}

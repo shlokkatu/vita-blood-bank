@@ -1,0 +1,124 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="container" style="padding-top: 2.5rem; padding-bottom: 3.5rem;">
+  <div style="max-width: 850px; margin: 0 auto;">
+    <div style="margin-bottom: 2rem;">
+      <span class="badge badge-primary">Verification Passes</span>
+      <h1 style="font-size: 2.2rem; font-weight: 800; color: var(--text-dark); margin-top: 0.35rem;">
+        My Collection Tokens
+      </h1>
+      <p style="color: var(--text-muted); font-size: 0.95rem;">
+        Unique cryptographic tokens generated for approved blood reservations.
+      </p>
+    </div>
+
+    <!-- Active Reservations -->
+    {% if active_reservations %}
+      <div style="display: flex; flex-direction: column; gap: 1.5rem; margin-bottom: 2.5rem;">
+        {% for res in active_reservations %}
+          <div class="token-card" style="margin: 0; text-align: left;">
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; border-bottom: 1px solid var(--border-color); padding-bottom: 1rem;">
+              <div>
+                <span class="badge badge-success">{{ res.get_status_display }}</span>
+                <span style="font-size: 0.85rem; color: var(--text-muted); margin-left: 8px;">
+                  Request: <a href="{% url 'blood_bank:track_request' reference=res.request.reference %}" style="font-family: var(--font-mono); font-weight: 700;">#{{ res.request.reference }}</a>
+                </span>
+              </div>
+              <div style="font-size: 0.82rem; color: var(--color-danger); font-weight: 700;">
+                Collection Deadline: {{ res.expires_at|date:"M d, Y - h:i A" }}
+              </div>
+            </div>
+
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1.5rem; margin: 1.5rem 0;">
+              <div>
+                <div style="font-size: 0.75rem; text-transform: uppercase; font-weight: 700; color: var(--text-muted);">Unique Collection Token</div>
+                <div class="token-value" style="margin: 0.25rem 0; text-align: left;">{{ res.token }}</div>
+                <div style="font-size: 0.82rem; color: var(--text-muted);">
+                  Reserved: <strong>{{ res.units_reserved }} Unit(s)</strong> of <strong style="color: var(--primary-red);">{{ res.request.blood_group }}</strong> for <strong>{{ res.request.patient_name }}</strong>
+                </div>
+              </div>
+              <div>
+                <button type="button" class="btn btn-outline-primary btn-copy-token" data-token="{{ res.token }}">
+                  &#128203; Copy Token
+                </button>
+              </div>
+            </div>
+
+            <div style="background-color: #FFFFFF; border: 1px solid var(--border-color); border-radius: var(--radius-sm); padding: 1rem; font-size: 0.85rem; color: var(--text-muted);">
+              <strong>Instructions for Blood Bank Visit:</strong>
+              <div style="margin-top: 4px;">
+                1. Visit the central counter at Vita Blood Bank before <strong>{{ res.expires_at|date:"h:i A on M d" }}</strong>.<br>
+                2. Show this token (<strong>{{ res.token }}</strong>) to staff for instant system check-in.<br>
+                3. Present original doctor's prescription and attendant ID proof.<br>
+                4. Wait for authorized cross-match verification before blood units are handed over.
+              </div>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div style="background-color: #FFFFFF; border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 3rem; text-align: center; margin-bottom: 2.5rem;">
+        <div style="font-size: 2.5rem; margin-bottom: 0.5rem;">&#128272;</div>
+        <h3 style="font-size: 1.25rem; font-weight: 700; color: var(--text-dark);">No Active Tokens Right Now</h3>
+        <p style="color: var(--text-muted); font-size: 0.9rem; max-width: 450px; margin: 0.5rem auto 1.5rem;">
+          Tokens are minted automatically when an administrator reviews and accepts your submitted blood reservation.
+        </p>
+        <a href="{% url 'blood_bank:request_blood' %}" class="btn btn-primary">
+          &#10010; Submit Blood Request
+        </a>
+      </div>
+    {% endif %}
+
+    <!-- Past / Consumed Tokens -->
+    {% if past_reservations %}
+      <div class="table-card">
+        <div class="table-header">
+          <h3 class="table-title">Past Tokens & History</h3>
+        </div>
+        <div class="table-responsive">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Token</th>
+                <th>Request Ref</th>
+                <th>Patient</th>
+                <th>Units</th>
+                <th>Status</th>
+                <th>Date</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for res in past_reservations %}
+                <tr>
+                  <td style="font-family: var(--font-mono); font-weight: 700;">{{ res.token }}</td>
+                  <td>
+                    <a href="{% url 'blood_bank:track_request' reference=res.request.reference %}">
+                      {{ res.request.reference }}
+                    </a>
+                  </td>
+                  <td>{{ res.request.patient_name }}</td>
+                  <td>{{ res.units_reserved }} U ({{ res.request.blood_group }})</td>
+                  <td>
+                    {% if res.status == 'CONSUMED_ISSUED' %}
+                      <span class="badge badge-success">Blood Issued</span>
+                    {% elif res.status == 'EXPIRED' %}
+                      <span class="badge badge-dark">Expired</span>
+                    {% elif res.status == 'CANCELLED' %}
+                      <span class="badge badge-secondary">Cancelled</span>
+                    {% endif %}
+                  </td>
+                  <td style="font-size: 0.82rem; color: var(--text-muted);">
+                    {{ res.created_at|date:"M d, Y" }}
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

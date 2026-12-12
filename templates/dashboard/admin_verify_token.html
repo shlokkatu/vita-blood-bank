@@ -1,0 +1,122 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="container-fluid" style="padding: 2.5rem 1.5rem;">
+  <div style="max-width: 850px; margin: 0 auto;">
+    <div style="text-align: center; margin-bottom: 2rem;">
+      <a href="{% url 'blood_bank:admin_dashboard' %}" style="font-size: 0.88rem; font-weight: 600;">&larr; Back to Admin Overview</a>
+      <h1 style="font-size: 2.3rem; font-weight: 900; color: var(--text-dark); margin-top: 0.25rem;">
+        Blood Bank Token Verification Counter
+      </h1>
+      <p style="color: var(--text-muted); font-size: 0.95rem;">
+        Scan or enter the requester's one-time reservation token to verify authentication.
+      </p>
+    </div>
+
+    <!-- Token Search Input Card -->
+    <div style="background-color: #FFFFFF; border: 1px solid var(--border-color); border-radius: var(--radius-lg); padding: 2rem; box-shadow: var(--shadow-sm); margin-bottom: 2rem;">
+      <form method="get" action="{% url 'blood_bank:admin_verify_token' %}" style="display: flex; gap: 1rem; align-items: flex-end;">
+        <div style="flex: 1;">
+          <label class="form-label" for="{{ form.token.id_for_label }}" style="font-size: 1rem; font-weight: 700;">
+            Enter Unique Collection Token (Format: VB-XXXX-XXXX)
+          </label>
+          {{ form.token }}
+        </div>
+        <div>
+          <button type="submit" class="btn btn-primary btn-lg" style="height: 52px; padding: 0 1.75rem;">
+            Verify Token &rarr;
+          </button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Outcome Card (if searched) -->
+    {% if searched_token %}
+      {% if outcome == 'VALID_CHECKED_IN' and reservation %}
+        <div style="background-color: #FFFFFF; border: 2px solid var(--color-success); border-radius: var(--radius-lg); padding: 2rem; box-shadow: var(--shadow-md); margin-bottom: 2rem;">
+          <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border-color); padding-bottom: 1rem; margin-bottom: 1.25rem;">
+            <div>
+              <span class="badge badge-success" style="font-size: 0.85rem;">Token Verified & Checked-In</span>
+              <h3 style="font-size: 1.5rem; font-weight: 900; color: var(--text-dark); margin-top: 0.25rem;">
+                {{ reservation.token }}
+              </h3>
+            </div>
+            <div style="text-align: right;">
+              <div style="font-size: 0.75rem; text-transform: uppercase; font-weight: 700; color: var(--text-muted);">Deadline</div>
+              <div style="font-size: 0.9rem; font-weight: 700; color: var(--color-danger);">{{ reservation.expires_at|date:"M d, Y - h:i A" }}</div>
+            </div>
+          </div>
+
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1.25rem; margin-bottom: 1.75rem; background-color: var(--bg-subtle); padding: 1.25rem; border-radius: var(--radius-sm);">
+            <div>
+              <span style="font-size: 0.75rem; text-transform: uppercase; font-weight: 700; color: var(--text-muted); display: block;">Patient</span>
+              <strong style="font-size: 1.05rem; color: var(--text-dark);">{{ reservation.request.patient_name }}</strong>
+            </div>
+            <div>
+              <span style="font-size: 0.75rem; text-transform: uppercase; font-weight: 700; color: var(--text-muted); display: block;">Blood Group</span>
+              <strong style="font-size: 1.25rem; color: var(--primary-red);">{{ reservation.request.blood_group }}</strong>
+            </div>
+            <div>
+              <span style="font-size: 0.75rem; text-transform: uppercase; font-weight: 700; color: var(--text-muted); display: block;">Reserved Units</span>
+              <strong style="font-size: 1.15rem; color: var(--text-dark);">{{ reservation.units_reserved }} Unit(s)</strong>
+            </div>
+            <div>
+              <span style="font-size: 0.75rem; text-transform: uppercase; font-weight: 700; color: var(--text-muted); display: block;">Hospital</span>
+              <span style="font-size: 0.92rem; color: var(--text-dark); font-weight: 600;">{{ reservation.request.hospital_name }}</span>
+            </div>
+          </div>
+
+          <!-- Clinical Authorization Step -->
+          <div style="background-color: #FFFBEB; border: 1px solid #FDE68A; border-radius: var(--radius-sm); padding: 1rem; margin-bottom: 1.5rem; font-size: 0.88rem; color: #92400E;">
+            <strong>Mandatory Counter Check:</strong> Before issuing blood, physically inspect the original doctor's prescription, verify recipient identity, and ensure laboratory cross-matching is complete.
+          </div>
+
+          <div style="display: flex; justify-content: flex-end; gap: 1rem;">
+            <a href="{% url 'blood_bank:admin_issue_blood' token=reservation.token %}" class="btn btn-primary btn-lg">
+              Proceed to Clinical Verification & Issue Blood &rarr;
+            </a>
+          </div>
+        </div>
+
+      {% elif outcome == 'ALREADY_ISSUED' and reservation %}
+        <div style="background-color: var(--color-info-bg); border-left: 5px solid var(--color-info); border-radius: var(--radius-md); padding: 1.75rem; margin-bottom: 2rem;">
+          <h3 style="color: #075985; font-size: 1.25rem; font-weight: 800;">Token Already Consumed</h3>
+          <p style="font-size: 0.95rem; color: #0C4A6E; margin-top: 0.25rem;">
+            Blood units for token <strong>{{ reservation.token }}</strong> were already issued on {{ reservation.issued_at|date:"M d, Y - h:i A" }} by staff user <strong>{{ reservation.issued_by.username }}</strong>.
+          </p>
+          <div style="margin-top: 1rem;">
+            <a href="{% url 'blood_bank:admin_issue_records' %}?q={{ reservation.token }}" class="btn btn-secondary btn-sm">
+              View Blood Issue Record &rarr;
+            </a>
+          </div>
+        </div>
+
+      {% elif outcome == 'EXPIRED' %}
+        <div style="background-color: var(--color-danger-bg); border-left: 5px solid var(--color-danger); border-radius: var(--radius-md); padding: 1.75rem; margin-bottom: 2rem;">
+          <h3 style="color: #991B1B; font-size: 1.25rem; font-weight: 800;">Token Expired</h3>
+          <p style="font-size: 0.95rem; color: #7F1D1D; margin-top: 0.25rem;">
+            This token exceeded its collection deadline. Reserved blood units have been automatically released back to the general available pool for other hospital patients.
+          </p>
+        </div>
+
+      {% elif outcome == 'CANCELLED' %}
+        <div style="background-color: #F1F5F9; border-left: 5px solid #64748B; border-radius: var(--radius-md); padding: 1.75rem; margin-bottom: 2rem;">
+          <h3 style="color: #334155; font-size: 1.25rem; font-weight: 800;">Reservation Cancelled</h3>
+          <p style="font-size: 0.95rem; color: #475569; margin-top: 0.25rem;">
+            This reservation was cancelled by the requester or administration. Stock units were released.
+          </p>
+        </div>
+
+      {% else %}
+        <div style="background-color: var(--color-danger-bg); border-left: 5px solid var(--color-danger); border-radius: var(--radius-md); padding: 1.75rem; margin-bottom: 2rem;">
+          <h3 style="color: #991B1B; font-size: 1.25rem; font-weight: 800;">Invalid Token</h3>
+          <p style="font-size: 0.95rem; color: #7F1D1D; margin-top: 0.25rem;">
+            No active or historical reservation was found matching token <strong>{{ searched_token }}</strong>. Please re-check the entered characters.
+          </p>
+        </div>
+      {% endif %}
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

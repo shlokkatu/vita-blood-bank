@@ -1,0 +1,78 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="container" style="padding-top: 2.5rem; padding-bottom: 3.5rem;">
+  <div style="text-align: center; max-width: 700px; margin: 0 auto 3rem;">
+    <span class="badge badge-primary">What We Offer</span>
+    <h1 style="font-size: 2.5rem; font-weight: 900; color: var(--text-dark); margin-top: 0.5rem; letter-spacing: -0.5px;">
+      Our Blood Bank Services
+    </h1>
+    <p style="color: var(--text-muted); font-size: 1.05rem; margin-top: 0.5rem;">
+      Bridging blood availability and clinical need with fast, auditable digital workflows.
+    </p>
+  </div>
+
+  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 1.75rem;">
+    <div style="background-color: #FFFFFF; border: 1px solid var(--border-color); border-radius: var(--radius-lg); padding: 2rem; box-shadow: var(--shadow-sm);">
+      <div style="font-size: 2rem; margin-bottom: 1rem;">&#128308;</div>
+      <h3 style="font-size: 1.3rem; font-weight: 800; color: var(--text-dark); margin-bottom: 0.75rem;">
+        Real-Time Availability Dashboard
+      </h3>
+      <p style="font-size: 0.92rem; color: var(--text-muted); line-height: 1.6;">
+        Live monitoring of all 8 blood groups (A+, A-, B+, B-, AB+, AB-, O+, O-). Transparently distinguishes between physical cold-storage inventory, currently active reservations, and genuine available units.
+      </p>
+    </div>
+
+    <div style="background-color: #FFFFFF; border: 1px solid var(--border-color); border-radius: var(--radius-lg); padding: 2rem; box-shadow: var(--shadow-sm);">
+      <div style="font-size: 2rem; margin-bottom: 1rem;">&#128221;</div>
+      <h3 style="font-size: 1.3rem; font-weight: 800; color: var(--text-dark); margin-bottom: 0.75rem;">
+        Online Reservation Booking
+      </h3>
+      <p style="font-size: 0.92rem; color: var(--text-muted); line-height: 1.6;">
+        Registered requesters can book required blood units online by specifying hospital location, patient details, and urgency levels. Avoid unnecessary physical travel during hospital emergencies.
+      </p>
+    </div>
+
+    <div style="background-color: #FFFFFF; border: 1px solid var(--border-color); border-radius: var(--radius-lg); padding: 2rem; box-shadow: var(--shadow-sm);">
+      <div style="font-size: 2rem; margin-bottom: 1rem;">&#128272;</div>
+      <h3 style="font-size: 1.3rem; font-weight: 800; color: var(--text-dark); margin-bottom: 0.75rem;">
+        Cryptographic Token Generation
+      </h3>
+      <p style="font-size: 0.92rem; color: var(--text-muted); line-height: 1.6;">
+        Upon administrator acceptance, an unpredictable secure token (e.g., <code>VB-8K92-741X</code>) is minted. Tokens are single-use, time-limited, and prevent duplicate reservations or identity spoofing.
+      </p>
+    </div>
+
+    <div style="background-color: #FFFFFF; border: 1px solid var(--border-color); border-radius: var(--radius-lg); padding: 2rem; box-shadow: var(--shadow-sm);">
+      <div style="font-size: 2rem; margin-bottom: 1rem;">&#128269;</div>
+      <h3 style="font-size: 1.3rem; font-weight: 800; color: var(--text-dark); margin-bottom: 0.75rem;">
+        Visual Request Tracking
+      </h3>
+      <p style="font-size: 0.92rem; color: var(--text-muted); line-height: 1.6;">
+        Track the complete lifecycle of your reservation across 5 visual stages: Pending Submission &rarr; Under Clinical Review &rarr; Accepted & Reserved &rarr; Counter Check-In &rarr; Issued Successfully.
+      </p>
+    </div>
+
+    <div style="background-color: #FFFFFF; border: 1px solid var(--border-color); border-radius: var(--radius-lg); padding: 2rem; box-shadow: var(--shadow-sm);">
+      <div style="font-size: 2rem; margin-bottom: 1rem;">&#128227;</div>
+      <h3 style="font-size: 1.3rem; font-weight: 800; color: var(--text-dark); margin-bottom: 0.75rem;">
+        In-App & SMS Notifications
+      </h3>
+      <p style="font-size: 0.92rem; color: var(--text-muted); line-height: 1.6;">
+        Immediate notification updates when your request is reviewed, accepted, or collected. Includes SMS integration hooks tailored for Indian mobile delivery gateways.
+      </p>
+    </div>
+
+    <div style="background-color: #FFFFFF; border: 1px solid var(--border-color); border-radius: var(--radius-lg); padding: 2rem; box-shadow: var(--shadow-sm);">
+      <div style="font-size: 2rem; margin-bottom: 1rem;">&#128172;</div>
+      <h3 style="font-size: 1.3rem; font-weight: 800; color: var(--text-dark); margin-bottom: 0.75rem;">
+        Customer Care & Support
+      </h3>
+      <p style="font-size: 0.92rem; color: var(--text-muted); line-height: 1.6;">
+        Dedicated customer ticketing system allows users to file support tickets regarding tokens, stock questions, or collection inquiries with direct staff responses.
+      </p>
+    </div>
+  </div>
+</div>
+{% endblock %}
